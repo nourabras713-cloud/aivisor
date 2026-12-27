@@ -1,0 +1,44 @@
+name: Render Virtual Persona in reference character style
+on:
+  push:
+    branches: [remotion-cloud-setup]
+    paths: [".github/workflows/virtual-persona-reference-style.yml","remotion-cloud/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: remotion-cloud
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: remotion-cloud/package.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Download natural human-style narration
+        run: |
+          curl -fL "https://assets.vidiq.com/voiceovers/2b213028-e8c3-474c-90f6-d25593bad95c/b31eb072-de6c-4e4a-a3f0-e6440bb8b1d9.mp3" -o public/reference-voice-raw.mp3
+          ffmpeg -y -i public/reference-voice-raw.mp3 -af "highpass=f=75,afftdn=nf=-24,loudnorm=I=-16:TP=-1.5:LRA=8" -ar 48000 -b:a 192k public/reference-voice.mp3
+      - name: Generate subtle ambience bed
+        run: python scripts/generate_reference_ambience.py
+      - name: Install Remotion dependencies
+        run: npm install
+      - name: Render final video
+        run: npx remotion render src/index.ts VirtualPersonaReferenceStyle out/virtual-persona-reference-style.mp4 --codec=h264 --crf=17
+      - name: Upload final MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: virtual-persona-reference-style
+          path: remotion-cloud/out/virtual-persona-reference-style.mp4
+          if-no-files-found: error
+          retention-days: 14
