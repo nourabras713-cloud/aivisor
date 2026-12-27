@@ -1,0 +1,15 @@
+import React from "react";
+import {Composition} from "remotion";
+import {IntroVideo} from "./compositions/IntroVideo";
+import {FacebookPost} from "./compositions/FacebookPost";
+
+export const RemotionRoot: React.FC = () => {
+  return (
+    <>
+      <Composition id="IntroVideo" component={IntroVideo} durationInFrames={300} fps={30} width={1080} height={1920} />
+      <Composition id="FacebookPost1" component={FacebookPost} durationInFrames={1} fps={30} width={1080} height={1350} defaultProps={{title:"Small steps create big changes.", background:"#14213D", accent:"#FCA311"}} />
+      <Composition id="FacebookPost2" component={FacebookPost} durationInFrames={1} fps={30} width={1080} height={1350} defaultProps={{title:"Your story is still being written.", background:"#264653", accent:"#E9C46A"}} />
+      <Composition id="FacebookPost3" component={FacebookPost} durationInFrames={1} fps={30} width={1080} height={1350} defaultProps={{title:"Choose progress over perfection.", background:"#3D405B", accent:"#F2CC8F"}} />
+    </>
+  );
+};
