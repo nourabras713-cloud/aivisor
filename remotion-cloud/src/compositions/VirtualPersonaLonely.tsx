@@ -2,76 +2,79 @@ import React from "react";
 import {AbsoluteFill, Audio, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from "remotion";
 
 const scenes = [
-  {eyebrow:"THE STRANGE FEELING",line:"You can be surrounded by people… and still feel alone.",sub:"Because being seen is not the same as being understood.",kind:"crowd",tone:"#101a2b"},
-  {eyebrow:"YOU PLAY YOUR PART",line:"You laugh at the right moments. You join the conversation.",sub:"But a part of you feels somewhere else.",kind:"kitchen",tone:"#24202a"},
-  {eyebrow:"THE UNSENT WORDS",line:"There are things you wish you could say.",sub:"But you don't know who would really listen.",kind:"phone",tone:"#182331"},
-  {eyebrow:"EVEN AT HOME",line:"The room gets quiet… and the feeling gets louder.",sub:"That empty space is hard to explain.",kind:"bed",tone:"#2a211e"},
-  {eyebrow:"WHAT YOU REALLY MISS",line:"Maybe you don't need more people around you.",sub:"Maybe you need one person you can be completely honest with.",kind:"mirror",tone:"#171b2a"},
-  {eyebrow:"A SMALL TRUTH",line:"You don't have to pretend you're okay to be accepted.",sub:"The right connection makes room for the real you.",kind:"window",tone:"#111827"},
-  {eyebrow:"LET SOMEONE IN",line:"Start with one honest sentence. One small step.",sub:"You don't have to explain everything at once.",kind:"window2",tone:"#283344"},
-  {eyebrow:"REMEMBER THIS",line:"Being alone is not proof that you are unlovable.",sub:"You deserve connection where you can finally exhale.",kind:"dawn",tone:"#44352f"},
+  {tag:"SOME MOMENTS FEEL UNREAL",line:"Have you ever stepped into a place…",sub:"and felt that something was watching you?",kind:"hall",accent:"#22b8ff"},
+  {tag:"THE ELEVATOR",line:"The doors close. The lights begin to flicker.",sub:"And suddenly, the silence feels much too loud.",kind:"inside",accent:"#ffd166"},
+  {tag:"ONE FLOOR. TWO REFLECTIONS.",line:"You look up… and see someone standing behind you.",sub:"But you came in alone.",kind:"mirror",accent:"#ff4d8d"},
+  {tag:"DON'T LOOK AWAY",line:"You turn around. Nobody is there.",sub:"Only the elevator… and that impossible reflection.",kind:"turn",accent:"#36d9c4"},
+  {tag:"THE DOORS OPEN",line:"At last, the doors slide apart.",sub:"The hallway outside is empty. Almost.",kind:"open",accent:"#ffb347"},
+  {tag:"A FIGURE IN THE DISTANCE",line:"At the far end, another version of you is waiting.",sub:"Still. Silent. Watching.",kind:"double",accent:"#65d6ff"},
+  {tag:"IT STARTS TO MOVE",line:"It slowly raises one hand…",sub:"and you realise it is waving you closer.",kind:"wave",accent:"#ffe066"},
+  {tag:"SOME QUESTIONS FOLLOW YOU",line:"You step back. The doors close.",sub:"But the next time you enter an elevator… will you look behind you?",kind:"end",accent:"#ff7b54"},
 ];
 
-const Person: React.FC<{frame:number;kind:string}> = ({frame,kind}) => {
-  const sway = Math.sin(frame/34)*7;
-  const look = kind==="phone" ? -8 : kind==="dawn" ? 8 : 0;
-  return <div style={{position:"absolute",left:kind==="crowd"?"56%":"50%",top:kind==="bed"?"40%":"34%",width:300,height:720,transform:`translateX(-50%) translateY(${sway}px) rotate(${look}deg)`,filter:"drop-shadow(0 24px 45px rgba(0,0,0,.45))"}}>
-    <div style={{position:"absolute",left:94,top:0,width:116,height:126,borderRadius:"48% 48% 44% 44%",background:"#b7a69b",boxShadow:"inset -18px -10px 0 rgba(0,0,0,.2)"}}/>
-    <div style={{position:"absolute",left:52,top:112,width:200,height:310,borderRadius:"48% 48% 18% 18%",background:"linear-gradient(110deg,#344354,#151e2b 70%)"}}/>
-    <div style={{position:"absolute",left:20,top:142,width:60,height:280,borderRadius:40,background:"#b7a69b",transform:"rotate(12deg)"}}/>
-    <div style={{position:"absolute",right:8,top:142,width:60,height:280,borderRadius:40,background:"#9e8e85",transform:"rotate(-12deg)"}}/>
-    <div style={{position:"absolute",left:76,top:390,width:66,height:310,borderRadius:35,background:"#141b25",transform:"rotate(3deg)"}}/>
-    <div style={{position:"absolute",right:68,top:390,width:66,height:310,borderRadius:35,background:"#111923",transform:"rotate(-3deg)"}}/>
-  </div>;
+const Person: React.FC<{frame:number; pose?:string; distant?:boolean}> = ({frame,pose="still",distant=false}) => {
+ const bob=Math.sin(frame/12)* (distant?2:5);
+ const scale=distant?.62:1;
+ const tilt=pose==="fear"?-5:pose==="turn"?7:pose==="wave"?-3:0;
+ return <div style={{position:"absolute",left:"50%",bottom:distant?"7%":"-3%",width:300,height:650,transform:`translateX(-50%) scale(${scale}) translateY(${bob}px) rotate(${tilt}deg)`,transformOrigin:"bottom center",filter:"drop-shadow(0 18px 24px rgba(0,0,0,.42))"}}>
+  <div style={{position:"absolute",left:75,top:0,width:150,height:150,borderRadius:"48% 48% 45% 45%",background:"#fff0d8",border:"9px solid #171923",boxSizing:"border-box",zIndex:3}}>
+   <div style={{position:"absolute",left:34,top:52,width:19,height:28,borderRadius:"50%",background:"#171923"}}/><div style={{position:"absolute",right:34,top:52,width:19,height:28,borderRadius:"50%",background:"#171923"}}/>
+   <div style={{position:"absolute",left:57,top:91,width:24,height:8,borderBottom:"6px solid #171923",borderRadius:"50%"}}/>
+  </div>
+  <div style={{position:"absolute",left:43,top:135,width:214,height:280,background:"#172c52",border:"9px solid #171923",borderRadius:"55px 55px 24px 24px",boxSizing:"border-box",zIndex:2}}/>
+  <div style={{position:"absolute",left:116,top:139,width:68,height:170,background:"#ffd52f",clipPath:"polygon(20% 0,80% 0,100% 100%,0 100%)",zIndex:4,border:"3px solid #171923"}}/>
+  <div style={{position:"absolute",left:13,top:165,width:65,height:230,background:"#fff0d8",border:"8px solid #171923",borderRadius:40,transform:pose==="wave"?"rotate(-48deg)":"rotate(12deg)",transformOrigin:"top center",zIndex:1}}/>
+  <div style={{position:"absolute",right:13,top:165,width:65,height:230,background:"#fff0d8",border:"8px solid #171923",borderRadius:40,transform:pose==="fear"?"rotate(-28deg)":"rotate(-12deg)",transformOrigin:"top center",zIndex:1}}/>
+  <div style={{position:"absolute",left:76,top:392,width:65,height:250,background:"#18233b",border:"8px solid #171923",borderRadius:34,transform:"rotate(3deg)"}}/>
+  <div style={{position:"absolute",right:76,top:392,width:65,height:250,background:"#18233b",border:"8px solid #171923",borderRadius:34,transform:"rotate(-3deg)"}}/>
+ </div>;
 };
 
-const Backdrop: React.FC<{kind:string;frame:number}> = ({kind,frame}) => {
- const drift = Math.sin(frame/95)*24;
- const glow = kind==="dawn" || kind==="window2" ? "#e9ad79" : "#d18d65";
- return <AbsoluteFill>
-  <div style={{position:"absolute",inset:-40,background:"radial-gradient(ellipse at 52% 42%, rgba(108,125,145,.25), transparent 48%)",transform:`translateX(${drift}px)`}}/>
-  {(kind==="window"||kind==="window2"||kind==="dawn") && <>
-   <div style={{position:"absolute",right:"8%",top:"8%",width:"42%",height:"55%",background:"linear-gradient(160deg,#172b43,#52677a 55%,#d19a79)",border:"14px solid #0a1019",boxShadow:"0 0 80px rgba(186,139,105,.2)"}}>
-    {Array.from({length:9},(_,i)=><div key={i} style={{position:"absolute",bottom:0,left:`${i*12}%`,height:`${20+(i*17)%58}%`,width:"8%",background:"#101a28",opacity:.9}}/>)}
-    <div style={{position:"absolute",left:"48%",top:0,bottom:0,width:8,background:"#0b111b"}}/>
-   </div>
-   <div style={{position:"absolute",right:"8%",top:"62%",width:"43%",height:18,background:"#0a1019"}}/>
-  </>}
-  {kind==="crowd" && Array.from({length:7},(_,i)=><div key={i} style={{position:"absolute",left:`${5+i*14}%`,top:`${24+(i%3)*7}%`,width:100,height:340,opacity:.28,filter:"blur(2px)"}}><div style={{width:68,height:68,borderRadius:"50%",background:["#b89b8a","#8e9aa5","#c6a38e"][i%3],margin:"auto"}}/><div style={{height:260,marginTop:8,borderRadius:"45% 45% 8% 8%",background:["#3c4b5c","#5a4346","#273342"][i%3]}}/></div>)}
-  {(kind==="phone"||kind==="kitchen"||kind==="bed"||kind==="mirror") && <div style={{position:"absolute",left:"12%",right:"12%",bottom:"12%",height:kind==="bed"?150:24,background:"#090f18",boxShadow:"0 18px 50px rgba(0,0,0,.5)"}}/>}
-  {kind==="phone" && <div style={{position:"absolute",left:"54%",top:"47%",width:100,height:180,border:"8px solid #070b11",borderRadius:22,background:"#d5b18c",boxShadow:"0 0 65px rgba(255,195,135,.35)"}}/>}
-  {kind==="kitchen" && <><div style={{position:"absolute",left:"10%",top:"15%",width:"25%",height:"55%",background:"#3c302c",boxShadow:"inset 0 0 35px #0a0c12"}}/><div style={{position:"absolute",left:"12%",top:"20%",width:8,height:"42%",background:glow,filter:"blur(18px)"}}/></>}
-  {kind==="mirror" && <div style={{position:"absolute",right:"12%",top:"12%",width:"42%",height:"60%",border:"10px solid #74685e",borderRadius:"48% 48% 8% 8%",background:"linear-gradient(140deg,#394453,#151b27)",boxShadow:"0 0 70px rgba(0,0,0,.6)"}}/>}
-  {kind==="bed" && <div style={{position:"absolute",left:0,right:0,bottom:"10%",height:190,background:"linear-gradient(90deg,#202b3c,#111925)",transform:"skewY(-4deg)"}}/>}
-  {kind==="dawn" && <div style={{position:"absolute",right:"12%",top:"10%",width:210,height:210,borderRadius:"50%",background:"#f4c59b",filter:"blur(2px)",boxShadow:"0 0 110px rgba(244,197,155,.5)"}}/>}
-  <div style={{position:"absolute",inset:0,background:"linear-gradient(90deg,rgba(5,9,16,.65),rgba(5,9,16,.04) 75%),linear-gradient(0deg,rgba(4,7,13,.78),transparent 68%)"}}/>
+const Hall: React.FC<{frame:number;kind:string;accent:string}> = ({frame,kind,accent}) => {
+ const flicker=kind==="inside" ? (Math.sin(frame*1.7)>0.15?1:.48):1;
+ const door=interpolate(frame,[0,65,115,255],kind==="open"?[0,0,.48,1]:[0,0,0,0],{extrapolateRight:"clamp"});
+ const fogX=Math.sin(frame/19)*36;
+ return <AbsoluteFill style={{background:"linear-gradient(145deg,#10264c 0%,#164c79 45%,#09152d 100%)"}}>
+  <div style={{position:"absolute",inset:0,background:`radial-gradient(ellipse at 50% 35%, ${accent}55, transparent 52%)`,opacity:flicker}}/>
+  <div style={{position:"absolute",left:"9%",right:"9%",top:"7%",bottom:"0%",borderLeft:"16px solid #091329",borderRight:"16px solid #091329",background:"linear-gradient(90deg,#0c1931,#1a3c61 48%,#0c1931)",boxShadow:"inset 0 0 60px #050b1a"}}>
+   <div style={{position:"absolute",left:"8%",right:"8%",top:"0%",height:16,background:"#071127"}}/>
+   {kind==="inside"||kind==="mirror"||kind==="turn" ? <><div style={{position:"absolute",left:"4%",top:"8%",bottom:"0%",width:"44%",background:"linear-gradient(90deg,#253c5b,#14233e)",borderRight:"5px solid #071127"}}/><div style={{position:"absolute",right:"4%",top:"8%",bottom:"0%",width:"44%",background:"linear-gradient(90deg,#14233e,#253c5b)",borderLeft:"5px solid #071127"}}/><div style={{position:"absolute",left:"48%",top:0,bottom:0,width:8,background:"#071127"}}/></>:
+    <><div style={{position:"absolute",left:0,top:0,bottom:0,width:`${50-door*45}%`,background:"linear-gradient(90deg,#0a142a,#284b70)",borderRight:"8px solid #071127"}}/><div style={{position:"absolute",right:0,top:0,bottom:0,width:`${50-door*45}%`,background:"linear-gradient(90deg,#284b70,#0a142a)",borderLeft:"8px solid #071127"}}/></>}
+   <div style={{position:"absolute",left:"46%",top:"6%",width:"8%",height:13,background:accent,boxShadow:`0 0 22px ${accent}`}}/>
+  </div>
+  <div style={{position:"absolute",left:"-10%",right:"-10%",bottom:"-7%",height:"35%",background:"linear-gradient(180deg,#274d70,#0a142b)",clipPath:"polygon(18% 0,82% 0,100% 100%,0 100%)"}}/>
+  {Array.from({length:5},(_,i)=><div key={i} style={{position:"absolute",left:`${i*24-5}%`,bottom:`${8+i*3}%`,width:"42%",height:85,background:"#8bdfff",opacity:.07,filter:"blur(22px)",transform:`translateX(${fogX}px)`}}/>)}
+  {kind==="double"||kind==="wave" ? <div style={{position:"absolute",left:"50%",top:"23%",width:220,height:470,transform:"translateX(-50%)",opacity:.85,filter:"drop-shadow(0 0 32px #65d6ff)"}}><Person frame={frame} pose={kind==="wave"?"wave":"still"} distant/></div>:null}
+  {kind==="hall" && <div style={{position:"absolute",left:"50%",top:"19%",width:5,height:"52%",background:accent,opacity:.35,filter:"blur(18px)"}}/>}
+  <div style={{position:"absolute",inset:0,background:"linear-gradient(0deg,rgba(2,7,20,.68),transparent 42%,rgba(2,7,20,.2))"}}/>
  </AbsoluteFill>;
 };
 
 const Scene: React.FC<{index:number}> = ({index}) => {
  const frame=useCurrentFrame(); const {fps}=useVideoConfig(); const s=scenes[index];
- const enter=spring({frame,fps,config:{damping:18,stiffness:75}});
- const opacity=interpolate(frame,[0,12,230,255],[0,1,1,0],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
- const zoom=interpolate(frame,[0,255],[1.08,1.0]);
- return <AbsoluteFill style={{background:s.tone,opacity,overflow:"hidden"}}>
-  <div style={{position:"absolute",inset:-25,transform:`scale(${zoom})`}}><Backdrop kind={s.kind} frame={frame}/></div>
-  {s.kind!=="dawn" && <Person frame={frame} kind={s.kind}/>}
-  <AbsoluteFill style={{justifyContent:"flex-end",padding:"0 92px 180px",boxSizing:"border-box"}}>
-   <div style={{fontFamily:"Arial,sans-serif",fontSize:25,fontWeight:700,letterSpacing:6,color:"#e9b88f",marginBottom:32,opacity:enter}}>{s.eyebrow}</div>
-   <div style={{fontFamily:"Arial,sans-serif",fontSize:66,fontWeight:800,lineHeight:1.14,color:"#f6f1eb",maxWidth:900,transform:`translateY(${interpolate(enter,[0,1],[42,0])}px)`,textShadow:"0 5px 35px rgba(0,0,0,.5)"}}>{s.line}</div>
-   <div style={{fontFamily:"Arial,sans-serif",fontSize:34,lineHeight:1.35,color:"#d7c8bd",marginTop:30,maxWidth:860,opacity:interpolate(frame,[22,48],[0,1],{extrapolateRight:"clamp"})}}>{s.sub}</div>
-   <div style={{height:3,width:190,background:"#dca77f",marginTop:42,transformOrigin:"left",transform:`scaleX(${interpolate(frame,[0,255],[0,1])})`}}/>
+ const enter=spring({frame,fps,config:{damping:16,stiffness:85}});
+ const fade=interpolate(frame,[0,10,242,255],[0,1,1,0],{extrapolateRight:"clamp"});
+ const zoom=interpolate(frame,[0,255],[1.12,1.0]);
+ const pose=index===2||index===3?"fear":index===4?"turn":index===6?"wave":"still";
+ return <AbsoluteFill style={{opacity:fade,overflow:"hidden"}}>
+  <div style={{position:"absolute",inset:-35,transform:`scale(${zoom})`}}><Hall frame={frame} kind={s.kind} accent={s.accent}/></div>
+  {index!==5&&index!==6&&index!==7&&<Person frame={frame} pose={pose}/>}
+  {index===5&&<Person frame={frame} pose="fear"/>}
+  <AbsoluteFill style={{justifyContent:"flex-end",padding:"0 78px 155px",boxSizing:"border-box"}}>
+   <div style={{fontFamily:"Arial,sans-serif",fontWeight:800,fontSize:25,letterSpacing:5,color:s.accent,marginBottom:26,opacity:enter}}>{s.tag}</div>
+   <div style={{fontFamily:"Arial,sans-serif",fontWeight:900,fontSize:67,lineHeight:1.12,color:"#fff8eb",maxWidth:920,textShadow:"0 5px 28px #071225",transform:`translateY(${interpolate(enter,[0,1],[55,0])}px)`}}>{s.line}</div>
+   <div style={{fontFamily:"Arial,sans-serif",fontSize:34,lineHeight:1.3,color:"#e0edff",marginTop:26,maxWidth:900,opacity:interpolate(frame,[18,48],[0,1],{extrapolateRight:"clamp"})}}>{s.sub}</div>
   </AbsoluteFill>
-  <div style={{position:"absolute",top:72,left:92,fontFamily:"Arial,sans-serif",fontSize:22,letterSpacing:5,color:"rgba(255,255,255,.55)"}}>VIRTUAL PERSONA</div>
-  <div style={{position:"absolute",inset:24,border:"1px solid rgba(255,255,255,.08)",pointerEvents:"none"}}/>
+  <div style={{position:"absolute",top:58,left:78,fontFamily:"Arial,sans-serif",fontSize:21,fontWeight:800,letterSpacing:6,color:"rgba(255,255,255,.7)"}}>VIRTUAL PERSONA</div>
+  <div style={{position:"absolute",inset:22,border:"2px solid rgba(255,255,255,.13)"}}/>
  </AbsoluteFill>;
 };
 
 export const VirtualPersonaLonely: React.FC = () => {
  const frame=useCurrentFrame();
- return <AbsoluteFill style={{background:"#090e17"}}>
+ return <AbsoluteFill style={{background:"#071225"}}>
   <Audio src={staticFile("lonely-voiceover.mp3")} volume={1}/>
-  <Audio src={staticFile("lonely-ambient.wav")} volume={interpolate(frame,[0,40,1980,2040],[0,.075,.075,0],{extrapolateRight:"clamp"})}/>
+  <Audio src={staticFile("lonely-ambient.wav")} volume={interpolate(frame,[0,50,1950,2040],[0,.16,.16,0],{extrapolateRight:"clamp"})}/>
   {scenes.map((_,i)=><Sequence key={i} from={i*255} durationInFrames={255}><Scene index={i}/></Sequence>)}
  </AbsoluteFill>;
 };
