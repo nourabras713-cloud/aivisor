@@ -1,0 +1,53 @@
+name: Render Virtual Persona Direct Address video
+
+on:
+  push:
+    branches:
+      - remotion-cloud-setup
+    paths:
+      - ".github/workflows/virtual-persona-direct.yml"
+      - "remotion-cloud/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: remotion-cloud
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: remotion-cloud/package.json
+      - name: Set up Python and ffmpeg
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Generate clean English narration
+        run: |
+          pip install edge-tts
+          python scripts/generate_audio_direct.py
+      - name: Install Remotion dependencies
+        run: npm install
+      - name: Render animated Virtual Persona video
+        run: npx remotion render src/index.ts VirtualPersonaDirect out/virtual-persona-direct-address.mp4 --codec=h264 --crf=18
+      - name: Upload finished video and clean voice asset
+        uses: actions/upload-artifact@v4
+        with:
+          name: virtual-persona-direct-address
+          path: |
+            remotion-cloud/out/virtual-persona-direct-address.mp4
+            remotion-cloud/public/direct-voiceover.mp3
+          if-no-files-found: error
+          retention-days: 14
