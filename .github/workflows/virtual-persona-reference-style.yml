@@ -27,6 +27,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Download natural human-style narration
         run: |
+          mkdir -p public
           curl -fL "https://assets.vidiq.com/voiceovers/2b213028-e8c3-474c-90f6-d25593bad95c/b31eb072-de6c-4e4a-a3f0-e6440bb8b1d9.mp3" -o public/reference-voice-raw.mp3
           ffmpeg -y -i public/reference-voice-raw.mp3 -af "highpass=f=75,afftdn=nf=-24,loudnorm=I=-16:TP=-1.5:LRA=8" -ar 48000 -b:a 192k public/reference-voice.mp3
       - name: Generate subtle ambience bed
