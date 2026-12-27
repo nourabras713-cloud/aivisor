@@ -1,0 +1,24 @@
+{
+  "name": "remotion-cloud-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "remotion studio src/index.ts --port 3000",
+    "render:video": "remotion render src/index.ts IntroVideo out/intro-video.mp4",
+    "render:images": "npm run render:image:1 && npm run render:image:2 && npm run render:image:3",
+    "render:image:1": "remotion still src/index.ts FacebookPost1 out/post-1.png --frame=0",
+    "render:image:2": "remotion still src/index.ts FacebookPost2 out/post-2.png --frame=0",
+    "render:image:3": "remotion still src/index.ts FacebookPost3 out/post-3.png --frame=0"
+  },
+  "dependencies": {
+    "remotion": "latest",
+    "react": "latest",
+    "react-dom": "latest"
+  },
+  "devDependencies": {
+    "@remotion/cli": "latest",
+    "@types/react": "latest",
+    "typescript": "latest"
+  }
+}
