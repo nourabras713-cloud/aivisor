@@ -34,21 +34,20 @@ jobs:
           python-version: "3.11"
       - name: Install ffmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - name: Generate natural narration and original soundtrack
+      - name: Generate clean narration
         run: |
           pip install edge-tts
           python scripts/generate_audio_lonely.py
       - name: Install Remotion dependencies
         run: npm install
-      - name: Render cinematic Virtual Persona video
+      - name: Render animated Virtual Persona video
         run: npx remotion render src/index.ts VirtualPersonaLonely out/virtual-persona-elevator-story.mp4 --codec=h264 --crf=18
-      - name: Upload finished video and audio assets
+      - name: Upload finished video and clean voice asset
         uses: actions/upload-artifact@v4
         with:
           name: virtual-persona-elevator-story
           path: |
             remotion-cloud/out/virtual-persona-elevator-story.mp4
             remotion-cloud/public/lonely-voiceover.mp3
-            remotion-cloud/public/lonely-ambient.wav
           if-no-files-found: error
           retention-days: 14
