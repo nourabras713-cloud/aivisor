@@ -1,0 +1,43 @@
+name: Render Remotion samples
+
+on:
+  push:
+    branches:
+      - remotion-cloud-setup
+    paths:
+      - ".github/workflows/remotion-render.yml"
+      - "remotion-cloud/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: remotion-cloud
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: remotion-cloud/package.json
+      - name: Install dependencies
+        run: npm install
+      - name: Render sample vertical video
+        run: npm run render:video
+      - name: Render Facebook images
+        run: npm run render:images
+      - name: Upload rendered files
+        uses: actions/upload-artifact@v4
+        with:
+          name: remotion-samples
+          path: remotion-cloud/out/
+          if-no-files-found: error
+          retention-days: 14
