@@ -1,58 +1,58 @@
-import asyncio, math, struct, wave
+import asyncio, math, struct, wave, subprocess
 from pathlib import Path
 import edge_tts
 
-# Short, conversational phrasing and deliberate punctuation help the narrator
-# breathe naturally instead of delivering one continuous block.
-TEXT = """You can be surrounded by people... and still feel alone.
+TEXT = """Have you ever stepped into a place... and felt that something was watching you?
 
-You laugh when everyone laughs. You join the conversation. You answer the messages.
-And from the outside, it looks like you're doing just fine.
+The elevator doors close. The lights flicker once... then again.
+You tell yourself it's nothing. Just an old building. Just your imagination.
 
-But inside... something feels missing.
+Then you look up.
 
-Maybe there are things you want to say, but you keep them to yourself.
-Not because you have nothing to share. You just don't know who would really listen.
+In the reflection, someone is standing behind you.
+You turn around. Nobody.
+You look back at the mirror... and the figure is still there.
 
-And maybe what you miss isn't having more people around.
-Maybe it's having one person you don't have to pretend with.
+The doors finally open. The hallway is empty.
+But at the far end, you see someone who looks exactly like you.
+It doesn't move. It just watches.
 
-Someone you can sit beside... without explaining every silence.
-Someone who lets you be honest, even on the days when you don't feel okay.
+Then... slowly... it raises one hand.
+It's waving you closer.
 
-So start small. Send the message. Say one true thing.
-You don't have to open up all at once.
+Your heart starts racing. You step back.
+The elevator doors slide shut, hiding the hallway again.
 
-And please remember this...
-Feeling alone does not mean you're hard to love.
-You deserve a connection where you can finally be yourself."""
+Maybe it was a trick of the light.
+Maybe it was your tired mind.
+But the next time you enter an elevator...
+will you look behind you?"""
 
 async def main():
     Path("public").mkdir(exist_ok=True)
-    voice = edge_tts.Communicate(
-        TEXT,
-        "en-US-ChristopherNeural",
-        rate="-4%",
-        pitch="-2Hz",
-    )
+    voice = edge_tts.Communicate(TEXT, "en-US-ChristopherNeural", rate="-3%", pitch="-1Hz")
     await voice.save("public/lonely-voiceover-raw.mp3")
 
 asyncio.run(main())
 
-# Gentle original ambient bed, mixed low so the narration remains clear.
-rate, seconds = 48000, 68
-chords = [(110.00, 164.81, 220.00), (98.00, 146.83, 196.00), (130.81, 164.81, 196.00), (87.31, 130.81, 174.61)]
-with wave.open("public/lonely-ambient.wav", "wb") as out:
+# Gentle cinematic pulse under the narration, generated locally.
+rate, seconds = 48000, 72
+chords = [(73.42,110.0,146.83),(82.41,123.47,164.81),(65.41,98.0,130.81),(87.31,130.81,174.61)]
+with wave.open("public/lonely-ambient.wav","wb") as out:
     out.setnchannels(2); out.setsampwidth(2); out.setframerate(rate)
-    chunk = bytearray()
-    for n in range(rate * seconds):
-        t = n / rate
-        ci = min(3, int(t / (seconds / 4)))
-        fade = min(1.0, t / 3.0, (seconds - t) / 4.0)
-        val = sum(math.sin(2*math.pi*f*t + 0.08*math.sin(t*0.17)) for f in chords[ci]) / 3
-        val += 0.22 * math.sin(2*math.pi*55*t)
-        sample = int(max(-1,min(1,val * 0.035 * max(0,fade))) * 32767)
-        chunk.extend(struct.pack("<hh", sample, sample))
-        if len(chunk) >= 192000:
+    chunk=bytearray()
+    for n in range(rate*seconds):
+        t=n/rate
+        ci=min(3,int(t/(seconds/4)))
+        fade=min(1.0,t/2.5,(seconds-t)/4)
+        pulse=0.72+0.28*math.sin(2*math.pi*0.22*t)
+        val=sum(math.sin(2*math.pi*f*t+0.05*math.sin(t*.2)) for f in chords[ci])/3
+        val += .12*math.sin(2*math.pi*42*t)
+        sample=int(max(-1,min(1,val*.045*pulse*max(0,fade)))*32767)
+        chunk.extend(struct.pack("<hh",sample,sample))
+        if len(chunk)>=192000:
             out.writeframesraw(chunk); chunk.clear()
     if chunk: out.writeframesraw(chunk)
+
+# Normalize narration for consistent loudness and clarity.
+subprocess.run(["ffmpeg","-y","-i","public/lonely-voiceover-raw.mp3","-af","highpass=f=75,lowpass=f=12000,loudnorm=I=-16:TP=-1.5:LRA=7,acompressor=threshold=-18dB:ratio=2.5:attack=15:release=180","-b:a","192k","public/lonely-voiceover.mp3"],check=True)
