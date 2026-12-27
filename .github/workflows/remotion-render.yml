@@ -28,25 +28,27 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: remotion-cloud/package.json
-      - name: Set up Python and create narration plus original ambient score
+      - name: Set up Python and ffmpeg
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Generate voice and music
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Generate natural narration and original soundtrack
         run: |
           pip install edge-tts
-          python scripts/generate_audio.py
+          python scripts/generate_audio_lonely.py
       - name: Install Remotion dependencies
         run: npm install
-      - name: Render Virtual Persona vertical video
-        run: npx remotion render src/index.ts VirtualPersona out/virtual-persona-emotionally-exhausted.mp4 --codec=h264 --crf=19
+      - name: Render cinematic Virtual Persona video
+        run: npx remotion render src/index.ts VirtualPersonaLonely out/virtual-persona-elevator-story.mp4 --codec=h264 --crf=18
       - name: Upload finished video and audio assets
         uses: actions/upload-artifact@v4
         with:
-          name: virtual-persona-emotionally-exhausted
+          name: virtual-persona-elevator-story
           path: |
-            remotion-cloud/out/virtual-persona-emotionally-exhausted.mp4
-            remotion-cloud/public/voiceover.mp3
-            remotion-cloud/public/ambient.wav
+            remotion-cloud/out/virtual-persona-elevator-story.mp4
+            remotion-cloud/public/lonely-voiceover.mp3
+            remotion-cloud/public/lonely-ambient.wav
           if-no-files-found: error
           retention-days: 14
