@@ -1,24 +1,39 @@
-# AIVISOR
+# Remotion Cloud Workspace
 
-AI visibility intelligence — website audit MVP.
+A standalone Remotion project kept inside the AIVISOR repository under `remotion-cloud/`.
+It does not change the existing AIVISOR app.
 
-## Current MVP
-- Responsive English landing page in `public/index.html`.
-- Cloudflare Worker API in `worker/index.js`.
-- Limited crawl of up to 10 same-origin public HTML pages.
-- Checks page titles, meta descriptions, H1 structure, HTML language, JSON-LD, image alt attributes, robots.txt, and sitemap.xml.
-- Browser print flow for saving the report as PDF.
+## Run in GitHub Codespaces
 
-## Important scope
-The current score is a technical/content heuristic. It does **not** query ChatGPT, Gemini, or other answer engines and does not measure actual AI brand mentions or rankings. Those require a separate integration and test methodology.
+1. Open this repository in GitHub and create/open a Codespace on branch `remotion-cloud-setup`.
+2. In the terminal:
 
-## Deploy (Cloudflare Workers)
-1. Install Node.js and Wrangler: `npm install -g wrangler`.
-2. From the repository root, authenticate: `wrangler login`.
-3. Deploy: `wrangler deploy`.
-4. Open the workers.dev URL shown by Wrangler and test the homepage and the `/api/scan` endpoint.
+```bash
+cd remotion-cloud
+npm install
+npm run dev
+```
 
-The Worker serves static assets from `public/`; `/api/*` is routed through the Worker first. The current sitemap and robots.txt use the placeholder domain `aivisor.app`; replace it with the final domain before launch.
+3. Open forwarded port 3000 to use Remotion Studio.
 
-## Before public production use
-This is an early prototype, not a hardened public SaaS. Before accepting arbitrary user-submitted URLs, add DNS-resolved IP/IPv6 egress validation on every redirect and connection (to prevent SSRF and DNS rebinding), request rate limits, abuse controls, stricter crawl budgets, monitoring, privacy/retention policy, and automated tests. Never treat a user-supplied URL as trusted. Add user accounts, billing, persistent reports, and AI-answer-engine integrations only after these controls are in place.
+## Render the sample video
+
+```bash
+npm run render:video
+```
+
+Output: `out/intro-video.mp4`
+
+## Render the three Facebook images
+
+```bash
+npm run render:images
+```
+
+Outputs: `out/post-1.png`, `out/post-2.png`, and `out/post-3.png`.
+
+The images are 1080x1350 (4:5). The sample video is 1080x1920 (9:16), 10 seconds, 30 fps.
+
+## Google Drive
+
+The project is cloud-hosted in Codespaces. After rendering, download files from `out/` and upload them to Google Drive. Automatic Drive sync has not been configured yet.
