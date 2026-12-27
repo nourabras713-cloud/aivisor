@@ -13,8 +13,8 @@ const beats=[
 const Character:React.FC<{f:number;pose:number}> = ({f,pose})=>{
  const bob=Math.sin(f/8)*9;
  const lean=pose===1?-7:pose===3?7:0;
- const armL=pose===0?-36:pose===2?-64:pose===4?-22:28;
- const armR=pose===0?36:pose===2?55:pose===4?30:-24;
+ const armL=(pose===0?-36:pose===2?-64:pose===4?-22:28)+Math.sin(f/5)*14;
+ const armR=(pose===0?36:pose===2?55:pose===4?30:-24)+Math.sin(f/5+1.4)*14;
  return <div style={{position:"absolute",left:"50%",bottom:pose===3?75:48,width:430,height:590,transform:`translateX(-50%) translateY(${bob}px) rotate(${lean}deg)`,filter:"drop-shadow(0 24px 18px #10152255)"}}>
  <svg viewBox="0 0 430 590" width="100%" height="100%">
   <defs>
@@ -24,7 +24,7 @@ const Character:React.FC<{f:number;pose:number}> = ({f,pose})=>{
   </defs>
   <ellipse cx="215" cy="558" rx="112" ry="17" fill="#071326" opacity=".22"/>
   <g stroke="#111827" strokeWidth="15" strokeLinecap="round" fill="none">
-   <path d="M174 438 Q163 496 153 540"/><path d="M256 438 Q267 496 279 540"/>
+   <path d="M174 438 Q163 496 153 540" transform={`rotate(\u0024{Math.sin(f/6)*7} 174 438)`}/><path d="M256 438 Q267 496 279 540" transform={`rotate(\u0024{Math.sin(f/6+2)*7} 256 438)`}/>
    <path d="M150 540 q-25 7 -32 24"/><path d="M280 540 q25 7 32 24"/>
    <path d="M120 288 Q73 318 56 377" transform={`rotate(${armL} 120 288)`}/>
    <path d="M310 288 Q357 318 374 377" transform={`rotate(${armR} 310 288)`}/>
@@ -88,7 +88,7 @@ const Scene:React.FC<{index:number}> = ({index})=>{
 };
 
 export const VirtualPersonaReferenceStyle:React.FC=()=>(
- <AbsoluteFill style={{background:"#07111e"}}>
+ <AbsoluteFill style={{background:"#07111e",fontFamily:"Arial, Helvetica, sans-serif"}}>
   <Audio src={staticFile("reference-voice.mp3")} volume={1}/>
   <Audio src={staticFile("reference-ambience.wav")} volume={0.12}/>
   {beats.map((_,i)=><Sequence key={i} from={i*PART} durationInFrames={PART}><Scene index={i}/></Sequence>)}
