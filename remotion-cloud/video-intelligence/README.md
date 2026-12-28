@@ -50,3 +50,23 @@ Not reliably automated by this pipeline alone: exact camera move classification,
 8. Make separate exports: YouTube 16:9 (long-form) and Facebook/Instagram 9:16 (short-form), with platform-specific pacing and captions.
 
 A production manifest is a planning input, not a completed video or proof of visual quality. Keep the rendered output and review report as separate deliverables.
+
+## GitHub Actions: full video + audio workflow
+
+A separate workflow is available at **Actions → AIVISOR Full Video + Audio Analysis**:
+`.github/workflows/full-file-analysis.yml`.
+
+It processes a video file that is already present in the repository branch:
+- Add the MP4/MOV to the branch (Git LFS is supported by checkout; ordinary GitHub file-size limits still apply).
+- Run the workflow and enter the repository-relative path, e.g. `reference/sample.mp4`.
+- Choose frame sampling interval and Whisper model.
+- The workflow installs Faster-Whisper, transcribes speech with word timestamps, runs visual scene analysis, and uploads a report artifact.
+
+Important: GitHub Actions manual inputs do not accept a local video upload directly. For large files, do not commit the video as a normal Git blob; use Git LFS or process it in a trusted machine/cloud workspace. YouTube browser capture remains a separate route and may be blocked by YouTube.
+
+Audio capabilities:
+- speech-to-text transcript with segment and word timestamps;
+- approximate silence regions and RMS/peak levels;
+- audio track presence and technical metadata.
+
+It does not yet reliably identify every music cue or sound effect by semantic class. That requires a dedicated audio-event model/listening review and should be treated as a later enhancement, not claimed as complete.
