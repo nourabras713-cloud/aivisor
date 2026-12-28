@@ -1,0 +1,79 @@
+name: AIVISOR Full Video + Audio Analysis
+on:
+  workflow_dispatch:
+    inputs:
+      media_path:
+        description: "Repository-relative path to an MP4/MOV file committed to this branch"
+        required: true
+        type: string
+      sample_every:
+        description: "Visual sampling interval in seconds (0.5 = denser, 1 = balanced)"
+        required: true
+        default: "1"
+        type: string
+      whisper_model:
+        description: "Speech transcription model"
+        required: true
+        default: "small"
+        type: choice
+        options:
+          - tiny
+          - base
+          - small
+          - medium
+          - large-v3
+      language:
+        description: "Speech language: auto, en, fr, ar, etc."
+        required: true
+        default: "auto"
+        type: string
+permissions:
+  contents: read
+jobs:
+  analyze-full-media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Install visual and audio intelligence
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r remotion-cloud/video-intelligence/requirements.txt
+          pip install -r remotion-cloud/video-intelligence/requirements-audio.txt
+      - name: Validate media file
+        env:
+          MEDIA_PATH: ${{ inputs.media_path }}
+        run: |
+          test -f "$MEDIA_PATH" || { echo "Media file not found in repository: $MEDIA_PATH"; exit 1; }
+          ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height,sample_rate,channels -of json "$MEDIA_PATH"
+      - name: Analyze every sampled scene and audio
+        env:
+          MEDIA_PATH: ${{ inputs.media_path }}
+          SAMPLE_EVERY: ${{ inputs.sample_every }}
+          WHISPER_MODEL: ${{ inputs.whisper_model }}
+          LANGUAGE: ${{ inputs.language }}
+        run: |
+          python remotion-cloud/video-intelligence/analyze_full_video.py \
+            --input "$MEDIA_PATH" \
+            --output work/full-analysis \
+            --sample-every "$SAMPLE_EVERY" \
+            --transcribe \
+            --whisper-model "$WHISPER_MODEL" \
+            --language "$LANGUAGE"
+      - name: Upload complete visual and audio report
+        uses: actions/upload-artifact@v4
+        with:
+          name: aivisor-full-video-audio-report
+          path: work/full-analysis/
+          if-no-files-found: error
+          retention-days: 14
