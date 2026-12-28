@@ -1,0 +1,2 @@
+# Optional local transcription dependency; first run downloads a Whisper model.
+faster-whisper>=1.1.0
