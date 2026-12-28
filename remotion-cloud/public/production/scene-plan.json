@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "title": "AIVISOR Original Narrated Film",
+  "language": "pending",
+  "fps": 30,
+  "format": "landscape",
+  "duration_seconds": 5,
+  "narration_file": "production/narration.mp3",
+  "scenes": [
+    {
+      "id": "scene-0001",
+      "start": 0,
+      "end": 5,
+      "text": "Narration storyboard will be generated when you run the workflow.",
+      "title": "Your story begins here",
+      "visual_asset": "production/scenes/scene-0001.png",
+      "asset_ready": false,
+      "visual_prompt": "Create an original cinematic 3D animated establishing shot based on the narration.",
+      "shot_size": "wide",
+      "camera_move": "slow_push",
+      "review_status": "template"
+    }
+  ],
+  "limitations": [
+    "Template only. Run AIVISOR Narration to First Render with your narration file to generate the real transcript and timed storyboard.",
+    "The first render uses motion-graphic placeholders until original scene artwork is supplied."
+  ]
+}
