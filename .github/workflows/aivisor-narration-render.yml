@@ -51,7 +51,12 @@ jobs:
         run: |
           test -f "../$NARRATION_PATH" || { echo "Narration file not found: $NARRATION_PATH"; exit 1; }
           mkdir -p public/production work/production
+          source_duration=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "../$NARRATION_PATH")
+          echo "Original narration duration: ${source_duration}s"
           ffmpeg -y -i "../$NARRATION_PATH" -vn -ac 2 -ar 48000 -b:a 192k public/production/narration.mp3
+          converted_duration=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 public/production/narration.mp3)
+          echo "Converted narration duration: ${converted_duration}s"
+          python -c "import sys; a=float(sys.argv[1]); b=float(sys.argv[2]); print(f'Duration difference: {abs(a-b):.3f}s'); sys.exit(1 if a < 10 or b < 10 or abs(a-b) > 1.0 else 0)" "$source_duration" "$converted_duration"
       - name: Transcribe narration with word timestamps
         env:
           WHISPER_MODEL: ${{ inputs.whisper_model || 'small' }}
