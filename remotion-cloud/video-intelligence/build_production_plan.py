@@ -35,6 +35,7 @@ def main():
           "visual_prompt":"REQUIRES ORIGINAL VISUAL GENERATION: "+text,
           "shot_size":["wide","medium","close-up","insert"][((i-1)%4)],
           "camera_move":["slow_push","lateral_drift","parallax","locked"][((i-1)%4)],
+          "asset_ready":(args.output.parent / f"scenes/scene-{i:04d}.png").is_file(),
           "review_status":"needs_visual_generation_and_editorial_review"
         })
     result={"version":1,"title":"AIVISOR Original Narrated Film","language":data.get("language","unknown"),
