@@ -1,5 +1,11 @@
 name: Video Intelligence Analysis
 on:
+  push:
+    branches: [remotion-cloud-setup]
+    paths:
+      - ".github/workflows/video-intelligence.yml"
+      - "remotion-cloud/video-intelligence/capture_youtube_browser.py"
+      - "remotion-cloud/video-intelligence/analyze_browser_frames.py"
   workflow_dispatch:
     inputs:
       video_url:
@@ -64,5 +70,6 @@ jobs:
           name: video-intelligence-report
           path: |
             work/video-analysis/
+            work/browser-frames/
           if-no-files-found: error
           retention-days: 14
