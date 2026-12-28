@@ -73,3 +73,4 @@ Audio capabilities:
 - audio track presence and technical metadata.
 
 The narration beat mapper does not independently understand story meaning, emotion, sarcasm or metaphor; those labels still need editorial or language-model review. It does not yet reliably identify every music cue or sound effect by semantic class. That requires a dedicated audio-event model/listening review and should be treated as a later enhancement, not claimed as complete.
+\n\n## Independent scene-change candidates\n\nThe full-file orchestrator also writes `scene-candidates/scene-boundary-candidates.json` and `.csv` using FFmpeg's scene-change score. These are review hints, not verified editorial cuts; motion, flashes, and screen-recording overlays may create false positives.\n
