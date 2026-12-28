@@ -8,6 +8,7 @@ def main():
     ap.add_argument("--transcript",required=True,type=Path)
     ap.add_argument("--output",required=True,type=Path)
     ap.add_argument("--max-scene-seconds",type=float,default=6.0)
+    ap.add_argument("--audio-file",type=Path,default=None,help="Original narration audio; used to preserve full runtime including pauses and ending")
     args=ap.parse_args()
     data=json.loads(args.transcript.read_text(encoding="utf-8"))
     words=[]
@@ -38,8 +39,15 @@ def main():
           "asset_ready":(args.output.parent / f"scenes/scene-{i:04d}.png").is_file(),
           "review_status":"needs_visual_generation_and_editorial_review"
         })
+    audio_duration=None
+    if args.audio_file:
+        import subprocess
+        probe=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(args.audio_file)],capture_output=True,text=True,check=True)
+        audio_duration=float(probe.stdout.strip())
+        scenes[-1]["end"]=round(max(scenes[-1]["end"],audio_duration),3)
+    final_duration=max(max(x["end"] for x in scenes),audio_duration or 0.0)
     result={"version":1,"title":"AIVISOR Original Narrated Film","language":data.get("language","unknown"),
-      "fps":30,"format":"landscape","duration_seconds":round(max(x["end"] for x in scenes),3),
+      "fps":30,"format":"landscape","duration_seconds":round(final_duration,3),"audio_duration_seconds":round(audio_duration,3) if audio_duration else None,
       "narration_file":"production/narration.mp3","scenes":scenes,
       "limitations":["This is an automatically timed first-pass storyboard, not semantic scene understanding.",
         "Visual prompts are brief narration anchors and must be expanded and reviewed.",
@@ -47,5 +55,5 @@ def main():
         "Check transcript, names, punctuation, scene boundaries and audio sync before publishing."]}
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
-    print(json.dumps({"status":"completed","scene_count":len(scenes),"duration_seconds":result["duration_seconds"]}))
+    print(json.dumps({"status":"completed","scene_count":len(scenes),"duration_seconds":result["duration_seconds"],"audio_duration_seconds":result["audio_duration_seconds"]}))
 if __name__=="__main__":main()
