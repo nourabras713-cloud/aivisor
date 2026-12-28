@@ -1,10 +1,5 @@
 name: Video Intelligence Analysis
 on:
-  push:
-    branches: [remotion-cloud-setup]
-    paths:
-      - ".github/workflows/video-intelligence.yml"
-      - "remotion-cloud/video-intelligence/**"
   workflow_dispatch:
     inputs:
       video_url:
