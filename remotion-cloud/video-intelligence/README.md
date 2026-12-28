@@ -1,70 +1,42 @@
 # Video Intelligence Engine
 
-This is the analysis layer that complements Remotion. Remotion renders and animates; this
-engine inspects source footage and creates structured evidence for a later scene-reconstruction
-and editing-plan stage.
+The analysis layer complements Remotion. It inspects source footage and produces evidence for a scene-reconstruction and editing plan.
 
-## Current v0.1 capabilities
-- Reads duration, dimensions, frame rate, codecs, and audio stream metadata with ffprobe.
-- Detects likely shot boundaries with PySceneDetect.
-- Samples frames at a configurable interval and creates a contact sheet.
-- Measures basic image properties (brightness, contrast, saturation, edge density).
-- Extracts mono 16 kHz audio for later speech/music/SFX analysis.
-- Optional vision-language frame review using an OpenAI API key.
+## Local uploaded-file workflow (recommended)
 
-## Run locally
-Install FFmpeg, then:
+Use the original MP4 whenever possible. A phone screen recording may crop the image, reduce quality, include player controls, or capture only a short section of a much longer source.
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
-pip install -r video-intelligence/requirements.txt
-python video-intelligence/analyze_video.py --input /path/to/video.mp4 --output out/video-analysis --vision
+source .venv/bin/activate
+pip install -r remotion-cloud/video-intelligence/requirements.txt
+python remotion-cloud/video-intelligence/analyze_video.py --input /path/to/reference.mp4 --output work/video-analysis --sample-every 1.0
 ```
 
-Without `OPENAI_API_KEY`, the deterministic scene/frame analysis still works. For vision review,
-set `OPENAI_API_KEY` and optionally `OPENAI_VISION_MODEL`. Keep keys in environment variables
-or GitHub Actions secrets; never commit them.
+The deterministic pass uses FFmpeg/ffprobe, PySceneDetect, OpenCV and Pillow. It writes metadata, approximate shot boundaries, sampled frames, visual metrics, a contact sheet and extracted mono 16 kHz audio.
 
-## Outputs
-- `analysis.json`: metadata, approximate scene boundaries, samples, visual measurements.
-- `contact-sheet.jpg`: chronological overview of sampled frames.
-- `audio-analysis.wav`: extracted audio track when present.
-- `vision-review.json`: optional visual descriptions and cautious shot/angle estimates.
+## Optional speech transcription (no API key)
 
-## Important limits
-This is a first production foundation, not a magic "understand every edit" button. Exact camera
-motion requires comparing consecutive frames (planned optical-flow stage); speech, music and
-sound-effect separation requires dedicated audio models; shot/angle labels remain estimates.
-Review the contact sheet and scene boundaries before using them as a production blueprint.
+Install the optional local Whisper dependency:
 
-## GitHub Actions: YouTube URL input
+```bash
+pip install -r remotion-cloud/video-intelligence/requirements-audio.txt
+python remotion-cloud/video-intelligence/transcribe_audio.py --input /path/to/reference.mp4 --output work/audio --model small --language auto
+```
 
-The workflow `.github/workflows/video-intelligence.yml` can accept a YouTube URL directly.
-To avoid YouTube's unauthenticated-download bot check, it supports the Tunelio API:
+The first run downloads the selected Faster-Whisper model. The script creates timestamped `transcript.json` and `transcript.srt`. CPU mode is the default; a CUDA GPU can be selected with `--device cuda`. Verify names and wording manually, especially for dialects, music, overlapping voices, or noisy audio.
 
-1. Create an API key in the Tunelio dashboard.
-2. In this GitHub repository, open **Settings → Secrets and variables → Actions → New repository secret**.
-3. Add the secret named `TUNELIO_API_KEY` with the API key as its value.
-4. Open **Actions → Video Intelligence Analysis → Run workflow**, enter the YouTube URL, and start the run.
+## Capabilities and limits
 
-The fetcher requests 720p through Tunelio and downloads the signed media URL into the workflow workspace.
-On a trial account, Tunelio documents 100 one-time credits; `/create` costs 10 credits per successful download.
-If the secret is absent, the workflow falls back to yt-dlp, which may still be blocked by YouTube.
-Never commit the API key or paste it into source files. The API key is only read as a GitHub Actions secret.
+- FFmpeg/ffprobe: duration, dimensions, frame rate, codecs, stream metadata, audio extraction.
+- PySceneDetect: likely cut boundaries; fades and rapid motion may need manual review.
+- OpenCV: sampled frames, basic visual metrics, and motion estimates.
+- Optional vision-language review in `analyze_video.py`: requires an OpenAI API key and may incur API charges.
+- Optional Faster-Whisper: local speech transcription; no API key, but model download and compute resources are required.
+- Remotion: composition, timing, animation, transitions, sound mixing and final rendering. It does not generate consistent 3D character/environment assets by itself.
 
-## Browser-based YouTube analysis (no downloader/API key)
+A complete production blueprint should align the transcript to visual beats and include per scene: duration, narration, character/location references, shot size, angle, camera move, action, sound cues, transition and asset requirements.
 
-The GitHub Actions workflow now opens the public YouTube player in headless Chromium and captures
-timestamped screenshots from the player. It does not use yt-dlp, Tunelio, YouTube cookies, or a
-video-download API. The workflow samples up to 15 minutes by default and uploads a contact sheet,
-frame metrics, approximate scene groups, and sparse optical-flow estimates.
+## YouTube browser mode
 
-Run it from Actions -> Video Intelligence Analysis -> Run workflow and provide a public YouTube URL.
-Optional visual descriptions use the existing OPENAI_API_KEY secret; without it, image metrics and
-motion estimates still run.
-
-Important: YouTube can still block automated browsers with a bot check, consent wall, age restriction,
-or region restriction. Browser-frame mode does not capture the soundtrack, speech, music, or SFX, and
-its sampled frames cannot provide exact edit boundaries. Use a permitted source video file when full
-audio and frame-accurate reconstruction are required.
+The workflow `.github/workflows/video-intelligence.yml` can attempt public-player capture. However, YouTube may block cloud IPs with automated-traffic checks. The previous run on this repository was blocked at the capture step; do not assume repeated runs will work. Use an authorized local source file for full visual and audio analysis.
