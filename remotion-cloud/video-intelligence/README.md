@@ -1,42 +1,52 @@
-# Video Intelligence Engine
+# AIVISOR Video Intelligence + Remotion workflow
 
-The analysis layer complements Remotion. It inspects source footage and produces evidence for a scene-reconstruction and editing plan.
+This module supports two distinct inputs:
+1. A local MP4/MOV file that you own or are authorized to analyze.
+2. A public YouTube player capture attempt (may be blocked by YouTube's bot/traffic checks).
 
-## Local uploaded-file workflow (recommended)
+## Full-file analysis (recommended for reference videos)
 
-Use the original MP4 whenever possible. A phone screen recording may crop the image, reduce quality, include player controls, or capture only a short section of a much longer source.
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r remotion-cloud/video-intelligence/requirements.txt
-python remotion-cloud/video-intelligence/analyze_video.py --input /path/to/reference.mp4 --output work/video-analysis --sample-every 1.0
-```
-
-The deterministic pass uses FFmpeg/ffprobe, PySceneDetect, OpenCV and Pillow. It writes metadata, approximate shot boundaries, sampled frames, visual metrics, a contact sheet and extracted mono 16 kHz audio.
-
-## Optional speech transcription (no API key)
-
-Install the optional local Whisper dependency:
+Install FFmpeg, then from the repository root:
 
 ```bash
-pip install -r remotion-cloud/video-intelligence/requirements-audio.txt
-python remotion-cloud/video-intelligence/transcribe_audio.py --input /path/to/reference.mp4 --output work/audio --model small --language auto
+python -m pip install -r remotion-cloud/video-intelligence/requirements.txt
+python remotion-cloud/video-intelligence/analyze_full_video.py --input "/path/to/reference.mp4" --output work/full-analysis --sample-every 1
 ```
 
-The first run downloads the selected Faster-Whisper model. The script creates timestamped `transcript.json` and `transcript.srt`. CPU mode is the default; a CUDA GPU can be selected with `--device cuda`. Verify names and wording manually, especially for dialects, music, overlapping voices, or noisy audio.
+This creates:
+- `visual/analysis.json`: metadata, detected cuts/scenes, timestamped samples and image metrics.
+- `visual/contact-sheet.jpg`: visual overview of the timeline.
+- `audio-diagnostics.json`: approximate silence and signal-level diagnostics.
+- `production-manifest.json`: normalized scene list and production checklist.
 
-## Capabilities and limits
+### Optional speech transcription
 
-- FFmpeg/ffprobe: duration, dimensions, frame rate, codecs, stream metadata, audio extraction.
-- PySceneDetect: likely cut boundaries; fades and rapid motion may need manual review.
-- OpenCV: sampled frames, basic visual metrics, and motion estimates.
-- Optional vision-language review in `analyze_video.py`: requires an OpenAI API key and may incur API charges.
-- Optional Faster-Whisper: local speech transcription; no API key, but model download and compute resources are required.
-- Remotion: composition, timing, animation, transitions, sound mixing and final rendering. It does not generate consistent 3D character/environment assets by itself.
+```bash
+python -m pip install -r remotion-cloud/video-intelligence/requirements-audio.txt
+python remotion-cloud/video-intelligence/analyze_full_video.py --input "/path/to/reference.mp4" --output work/full-analysis --sample-every 1 --transcribe --whisper-model small
+```
 
-A complete production blueprint should align the transcript to visual beats and include per scene: duration, narration, character/location references, shot size, angle, camera move, action, sound cues, transition and asset requirements.
+Faster-Whisper downloads its model on first use. For better accuracy, use `medium` if the machine has enough memory/compute. `large-v3` is substantially heavier. CPU `small` is a practical starting point. The transcript must still be proofread.
 
-## YouTube browser mode
+### Optional AI visual descriptions
 
-The workflow `.github/workflows/video-intelligence.yml` can attempt public-player capture. However, YouTube may block cloud IPs with automated-traffic checks. The previous run on this repository was blocked at the capture step; do not assume repeated runs will work. Use an authorized local source file for full visual and audio analysis.
+Set `OPENAI_API_KEY` in the environment and add `--vision`. This uses the configured vision model and may incur API charges. Do not add API keys to source control. The deterministic scene pass does not require a key.
+
+## What is and isn't automated
+
+Automated: media metadata, approximate shot boundaries, frame sampling, contact sheet, basic image metrics, silence/signal diagnostics, optional speech-to-text, and optional frame descriptions.
+
+Not reliably automated by this pipeline alone: exact camera move classification, character identity consistency, narrative causality, music-vs-SFX separation, emotional acting, or a fully edited video. Those require dense temporal/vision review, listening, and human approval.
+
+## Production workflow
+
+1. Analyze the complete reference file.
+2. Review the contact sheet and fix scene boundaries.
+3. Review/correct the transcript and align narration to scenes.
+4. Build an original shot list and asset bible (characters, locations, props, palette).
+5. Generate or create original assets; do not copy another creator's characters, shots, script, or audio.
+6. Assemble a Remotion composition with per-scene timing, camera moves, overlays, narration, music and SFX.
+7. Render a 10–20 second proof, inspect it, then render the full video.
+8. Make separate exports: YouTube 16:9 (long-form) and Facebook/Instagram 9:16 (short-form), with platform-specific pacing and captions.
+
+A production manifest is a planning input, not a completed video or proof of visual quality. Keep the rendered output and review report as separate deliverables.
