@@ -74,3 +74,11 @@ Audio capabilities:
 
 The narration beat mapper does not independently understand story meaning, emotion, sarcasm or metaphor; those labels still need editorial or language-model review. It does not yet reliably identify every music cue or sound effect by semantic class. That requires a dedicated audio-event model/listening review and should be treated as a later enhancement, not claimed as complete.
 \n\n## Independent scene-change candidates\n\nThe full-file orchestrator also writes `scene-candidates/scene-boundary-candidates.json` and `.csv` using FFmpeg's scene-change score. These are review hints, not verified editorial cuts; motion, flashes, and screen-recording overlays may create false positives.\n
+
+## Original animated documentary production style
+
+The reference-style study has been converted into an original production guide and a machine-readable scene record:
+- `remotion-cloud/production-style/original-animated-documentary-style-bible.md`: character/location/prop continuity, shot grammar, camera and animation direction, editing, audio, and quality gates. It captures general techniques only; it does not reproduce the reference story, characters, dialogue, shots, or audio.
+- `remotion-cloud/production-style/scene-production-record.schema.json`: structured fields for narration timing, story beat, shot design, visual action, audio cues, and continuity review.
+
+Use these as the production specification after the user's narration has been transcribed and segmented. The schema is a planning contract; it does not itself generate or render scenes.
