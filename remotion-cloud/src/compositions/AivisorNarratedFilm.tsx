@@ -29,6 +29,7 @@ const SceneVisual:React.FC<{scene:SceneData;index:number}> = ({scene,index})=>{
 export const AivisorNarratedFilm:React.FC=()=>{
  return <AbsoluteFill style={{background:"#050b14"}}>
   <Audio src={staticFile("production/narration.mp3")} volume={1}/>
+  <Audio src={staticFile("production/ambient-score.mp3")} volume={0.18}/>
   {scenes.map((s,i)=>{
    const from=Math.round(s.start*fps),len=Math.max(1,Math.round((s.end-s.start)*fps));
    return <Sequence key={s.id} from={from} durationInFrames={len}><SceneVisual scene={s} index={i}/></Sequence>;
