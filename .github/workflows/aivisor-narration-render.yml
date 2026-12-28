@@ -12,12 +12,6 @@ on:
         default: "small"
         type: choice
         options: [tiny, base, small, medium, large-v3]
-      format:
-        description: "Video layout"
-        required: true
-        default: "landscape"
-        type: choice
-        options: [landscape, vertical]
 permissions:
   contents: read
 jobs:
@@ -60,15 +54,8 @@ jobs:
           python video-intelligence/build_production_plan.py --transcript work/production/transcript/transcript.json --output public/production/scene-plan.json
       - name: Install Remotion
         run: npm install
-      - name: Render first-pass narrated film
-        env:
-          VIDEO_FORMAT: ${{ inputs.format }}
-        run: |
-          if [ "$VIDEO_FORMAT" = "vertical" ]; then
-            npx remotion render src/index.ts AIVISOR_NARRATED_FILM out/aivisor-first-pass-vertical.mp4 --codec=h264 --crf=18
-          else
-            npx remotion render src/index.ts AIVISOR_NARRATED_FILM out/aivisor-first-pass-landscape.mp4 --codec=h264 --crf=18
-          fi
+      - name: Render first-pass narrated film (16:9)
+        run: npx remotion render src/index.ts AIVISOR_NARRATED_FILM out/aivisor-first-pass-landscape.mp4 --codec=h264 --crf=18
       - name: Upload storyboard, transcript and render
         uses: actions/upload-artifact@v4
         with:
