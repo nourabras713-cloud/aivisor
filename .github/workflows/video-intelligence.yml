@@ -59,6 +59,10 @@ jobs:
             --input "$SOURCE_FILE" \
             --output work/video-analysis \
             --sample-every "$SAMPLE_EVERY" $ARGS
+          python remotion-cloud/video-intelligence/analyze_motion.py \
+            --input "$SOURCE_FILE" \
+            --output work/video-analysis/motion-tracks.json \
+            --interval 0.5
       - name: Upload analysis report and contact sheet
         uses: actions/upload-artifact@v4
         with:
