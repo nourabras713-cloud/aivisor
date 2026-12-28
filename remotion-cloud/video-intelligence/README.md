@@ -37,3 +37,18 @@ This is a first production foundation, not a magic "understand every edit" butto
 motion requires comparing consecutive frames (planned optical-flow stage); speech, music and
 sound-effect separation requires dedicated audio models; shot/angle labels remain estimates.
 Review the contact sheet and scene boundaries before using them as a production blueprint.
+
+## GitHub Actions: YouTube URL input
+
+The workflow `.github/workflows/video-intelligence.yml` can accept a YouTube URL directly.
+To avoid YouTube's unauthenticated-download bot check, it supports the Tunelio API:
+
+1. Create an API key in the Tunelio dashboard.
+2. In this GitHub repository, open **Settings → Secrets and variables → Actions → New repository secret**.
+3. Add the secret named `TUNELIO_API_KEY` with the API key as its value.
+4. Open **Actions → Video Intelligence Analysis → Run workflow**, enter the YouTube URL, and start the run.
+
+The fetcher requests 720p through Tunelio and downloads the signed media URL into the workflow workspace.
+On a trial account, Tunelio documents 100 one-time credits; `/create` costs 10 credits per successful download.
+If the secret is absent, the workflow falls back to yt-dlp, which may still be blocked by YouTube.
+Never commit the API key or paste it into source files. The API key is only read as a GitHub Actions secret.
