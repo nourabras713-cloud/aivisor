@@ -1,0 +1,1 @@
+AIVISOR narration render trigger. Source audio: narration.mp3. The GitHub Actions workflow creates the timed transcript, scene plan, original vector scene assets, ambient soundtrack, and first-pass 16:9 Remotion render.
