@@ -4,14 +4,20 @@ on:
     inputs:
       narration_path:
         description: "Repository-relative MP3/WAV narration file"
-        required: true
+        required: false
+        default: "remotion-cloud/public/production/narration.mp3"
         type: string
       whisper_model:
         description: "Speech recognition model"
-        required: true
-        default: "tiny"
+        required: false
+        default: "small"
         type: choice
         options: [tiny, base, small, medium, large-v3]
+  push:
+    branches:
+      - remotion-cloud-setup
+    paths:
+      - "remotion-cloud/public/production/**"
 permissions:
   contents: read
 jobs:
@@ -41,14 +47,14 @@ jobs:
           pip install -r video-intelligence/requirements-audio.txt
       - name: Validate and prepare narration
         env:
-          NARRATION_PATH: ${{ inputs.narration_path }}
+          NARRATION_PATH: ${{ inputs.narration_path || 'remotion-cloud/public/production/narration.mp3' }}
         run: |
           test -f "../$NARRATION_PATH" || { echo "Narration file not found: $NARRATION_PATH"; exit 1; }
           mkdir -p public/production work/production
           ffmpeg -y -i "../$NARRATION_PATH" -vn -ac 2 -ar 48000 -b:a 192k public/production/narration.mp3
       - name: Transcribe narration with word timestamps
         env:
-          WHISPER_MODEL: ${{ inputs.whisper_model }}
+          WHISPER_MODEL: ${{ inputs.whisper_model || 'small' }}
         run: |
           python video-intelligence/transcribe_audio.py --input public/production/narration.mp3 --output work/production/transcript --model "$WHISPER_MODEL" --language auto
           python video-intelligence/build_production_plan.py --transcript work/production/transcript/transcript.json --output public/production/scene-plan.json
