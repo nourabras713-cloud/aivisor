@@ -9,7 +9,7 @@ on:
       whisper_model:
         description: "Speech recognition model"
         required: true
-        default: "small"
+        default: "tiny"
         type: choice
         options: [tiny, base, small, medium, large-v3]
 permissions:
@@ -52,6 +52,7 @@ jobs:
         run: |
           python video-intelligence/transcribe_audio.py --input public/production/narration.mp3 --output work/production/transcript --model "$WHISPER_MODEL" --language auto
           python video-intelligence/build_production_plan.py --transcript work/production/transcript/transcript.json --output public/production/scene-plan.json
+          python video-intelligence/generate_free_scene_art.py --plan public/production/scene-plan.json
       - name: Install Remotion
         run: npm install
       - name: Render first-pass narrated film (16:9)
