@@ -66,6 +66,7 @@ jobs:
           path: |
             remotion-cloud/out/aivisor-first-pass-*.mp4
             remotion-cloud/public/production/scene-plan.json
+            remotion-cloud/public/production/ambient-score.mp3
             remotion-cloud/work/production/transcript/transcript.json
             remotion-cloud/work/production/transcript/transcript.srt
           if-no-files-found: error
