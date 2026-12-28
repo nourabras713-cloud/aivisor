@@ -12,7 +12,7 @@ import {AivisorNarratedFilm,AIVISOR_DURATION} from "./compositions/AivisorNarrat
 export const RemotionRoot: React.FC = () => {
   return (
     <>
-      <Composition id="AIVISOR_NARRATED_FILM" component={AivisorNarratedFilm} durationInFrames={AIVISOR_DURATION} fps={30} width={1920} height={1080} />
+      <Composition id="AIVISOR-NARRATED-FILM" component={AivisorNarratedFilm} durationInFrames={AIVISOR_DURATION} fps={30} width={1920} height={1080} />
       <Composition id="IntroVideo" component={IntroVideo} durationInFrames={300} fps={30} width={1080} height={1920} />
       <Composition id="VirtualPersona" component={VirtualPersona} durationInFrames={2040} fps={30} width={1080} height={1920} />
       <Composition id="VirtualPersonaLonely" component={VirtualPersonaLonely} durationInFrames={2040} fps={30} width={1080} height={1920} />
