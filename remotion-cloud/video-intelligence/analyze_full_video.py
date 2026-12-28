@@ -67,6 +67,14 @@ def main():
     if p.returncode:
         sys.stderr.write(p.stderr); raise SystemExit(p.returncode)
     visual=json.loads((args.output/"visual"/"analysis.json").read_text(encoding="utf-8"))
+    # Independent FFmpeg scene-change candidates provide a second timing signal.
+    candidate_cmd=[sys.executable,str(ROOT/"detect_scene_candidates.py"),
+                   "--input",str(args.input),"--output",str(args.output/"scene-candidates")]
+    cp=run(candidate_cmd)
+    if cp.returncode:
+        sys.stderr.write(cp.stderr)
+        raise SystemExit(cp.returncode)
+    scene_candidates=json.loads((args.output/"scene-candidates"/"scene-boundary-candidates.json").read_text(encoding="utf-8"))
     audio=parse_audio_diagnostics(args.input,args.output) if visual["metadata"].get("audio") else {"available":False}
     transcript=None
     if args.transcribe:
@@ -101,6 +109,7 @@ def main():
           "transition":"inferred from adjacent boundaries","sound_design":"needs audio listening/review"}}
         for s in visual["scenes"]
       ],
+      "scene_change_candidates":scene_candidates,
       "audio_diagnostics":audio,
       "transcript":transcript,
       "narration_analysis":"narration/narration-beats.json" if transcript and transcript.get("segments") else None,
