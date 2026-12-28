@@ -44,9 +44,16 @@ jobs:
       - name: Download source video
         env:
           SOURCE_URL: ${{ inputs.video_url || 'https://youtu.be/g5LrOcNgcBg' }}
+          TUNELIO_API_KEY: ${{ secrets.TUNELIO_API_KEY }}
         run: |
           mkdir -p work/source
-          yt-dlp --no-playlist --max-filesize 1G -f "bv*[height<=1080]+ba/b[height<=1080]/best" --merge-output-format mp4 -o "work/source/reference.%(ext)s" "$SOURCE_URL"
+          if [ -n "$TUNELIO_API_KEY" ]; then
+            echo "Using Tunelio API for YouTube download (up to 720p on trial)."
+            OUTPUT_FILE="work/source/reference.mp4" python remotion-cloud/video-intelligence/fetch_tunelio.py
+          else
+            echo "TUNELIO_API_KEY is not configured; falling back to yt-dlp."
+            yt-dlp --no-playlist --max-filesize 1G -f "bv*[height<=1080]+ba/b[height<=1080]/best" --merge-output-format mp4 -o "work/source/reference.%(ext)s" "$SOURCE_URL"
+          fi
           SOURCE_FILE="$(find work/source -maxdepth 1 -type f | head -n 1)"
           test -n "$SOURCE_FILE"
           echo "SOURCE_FILE=$SOURCE_FILE" >> "$GITHUB_ENV"
