@@ -6,6 +6,9 @@ on:
       - ".github/workflows/video-intelligence.yml"
       - "remotion-cloud/video-intelligence/capture_youtube_browser.py"
       - "remotion-cloud/video-intelligence/analyze_browser_frames.py"
+      - "remotion-cloud/video-intelligence/analyze_full_video.py"
+      - "remotion-cloud/video-intelligence/transcribe_audio.py"
+      - "remotion-cloud/video-intelligence/requirements*.txt"
   workflow_dispatch:
     inputs:
       video_url:
