@@ -1,5 +1,10 @@
 name: Video Intelligence Analysis
 on:
+  push:
+    branches: [remotion-cloud-setup]
+    paths:
+      - ".github/workflows/video-intelligence.yml"
+      - "remotion-cloud/video-intelligence/**"
   workflow_dispatch:
     inputs:
       video_url:
@@ -38,7 +43,7 @@ jobs:
           pip install yt-dlp
       - name: Download source video
         env:
-          SOURCE_URL: ${{ inputs.video_url }}
+          SOURCE_URL: ${{ inputs.video_url || 'https://youtu.be/g5LrOcNgcBg' }}
         run: |
           mkdir -p work/source
           yt-dlp --no-playlist --max-filesize 1G -f "bv*[height<=1080]+ba/b[height<=1080]/best" --merge-output-format mp4 -o "work/source/reference.%(ext)s" "$SOURCE_URL"
