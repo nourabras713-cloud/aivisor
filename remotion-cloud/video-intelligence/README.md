@@ -52,3 +52,19 @@ The fetcher requests 720p through Tunelio and downloads the signed media URL int
 On a trial account, Tunelio documents 100 one-time credits; `/create` costs 10 credits per successful download.
 If the secret is absent, the workflow falls back to yt-dlp, which may still be blocked by YouTube.
 Never commit the API key or paste it into source files. The API key is only read as a GitHub Actions secret.
+
+## Browser-based YouTube analysis (no downloader/API key)
+
+The GitHub Actions workflow now opens the public YouTube player in headless Chromium and captures
+timestamped screenshots from the player. It does not use yt-dlp, Tunelio, YouTube cookies, or a
+video-download API. The workflow samples up to 15 minutes by default and uploads a contact sheet,
+frame metrics, approximate scene groups, and sparse optical-flow estimates.
+
+Run it from Actions -> Video Intelligence Analysis -> Run workflow and provide a public YouTube URL.
+Optional visual descriptions use the existing OPENAI_API_KEY secret; without it, image metrics and
+motion estimates still run.
+
+Important: YouTube can still block automated browsers with a bot check, consent wall, age restriction,
+or region restriction. Browser-frame mode does not capture the soundtrack, speech, music, or SFX, and
+its sampled frames cannot provide exact edit boundaries. Use a permitted source video file when full
+audio and frame-accurate reconstruction are required.
