@@ -1,0 +1,39 @@
+# Video Intelligence Engine
+
+This is the analysis layer that complements Remotion. Remotion renders and animates; this
+engine inspects source footage and creates structured evidence for a later scene-reconstruction
+and editing-plan stage.
+
+## Current v0.1 capabilities
+- Reads duration, dimensions, frame rate, codecs, and audio stream metadata with ffprobe.
+- Detects likely shot boundaries with PySceneDetect.
+- Samples frames at a configurable interval and creates a contact sheet.
+- Measures basic image properties (brightness, contrast, saturation, edge density).
+- Extracts mono 16 kHz audio for later speech/music/SFX analysis.
+- Optional vision-language frame review using an OpenAI API key.
+
+## Run locally
+Install FFmpeg, then:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
+pip install -r video-intelligence/requirements.txt
+python video-intelligence/analyze_video.py --input /path/to/video.mp4 --output out/video-analysis --vision
+```
+
+Without `OPENAI_API_KEY`, the deterministic scene/frame analysis still works. For vision review,
+set `OPENAI_API_KEY` and optionally `OPENAI_VISION_MODEL`. Keep keys in environment variables
+or GitHub Actions secrets; never commit them.
+
+## Outputs
+- `analysis.json`: metadata, approximate scene boundaries, samples, visual measurements.
+- `contact-sheet.jpg`: chronological overview of sampled frames.
+- `audio-analysis.wav`: extracted audio track when present.
+- `vision-review.json`: optional visual descriptions and cautious shot/angle estimates.
+
+## Important limits
+This is a first production foundation, not a magic "understand every edit" button. Exact camera
+motion requires comparing consecutive frames (planned optical-flow stage); speech, music and
+sound-effect separation requires dedicated audio models; shot/angle labels remain estimates.
+Review the contact sheet and scene boundaries before using them as a production blueprint.
