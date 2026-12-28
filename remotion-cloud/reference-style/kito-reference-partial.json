@@ -1,0 +1,114 @@
+{
+  "reference": "KITO-Histoire",
+  "status": "partial_capture",
+  "capture": {
+    "duration_seconds": 81.479,
+    "video": {
+      "codec": "h264",
+      "width": 1106,
+      "height": 512,
+      "fps": 30
+    },
+    "audio": {
+      "codec": "aac",
+      "sample_rate": 44100,
+      "channels": 2
+    },
+    "source_player_position_at_end": "01:18 / 18:21",
+    "estimated_source_coverage_percent": 7.1
+  },
+  "visual_style": {
+    "format": "stylized 3D cartoon animation",
+    "palette": "warm, bright, saturated",
+    "characters": "large expressive heads, simplified bodies, strong facial expressions",
+    "locations": [
+      "garage/workshop",
+      "outdoor courtyard/street"
+    ],
+    "recurring_props": [
+      "green vehicle"
+    ],
+    "shot_language": [
+      "wide establishing",
+      "medium action",
+      "close reaction",
+      "low-angle/detail insert"
+    ]
+  },
+  "beats": [
+    {
+      "start": 0,
+      "end": 4,
+      "visual": "Garage/workshop, characters and vehicle; clock/sign detail.",
+      "function": "Establish place and context."
+    },
+    {
+      "start": 4,
+      "end": 10,
+      "visual": "Outdoor courtyard/street, green vehicle, low detail of wheel/underside.",
+      "function": "Expand geography and isolate prop."
+    },
+    {
+      "start": 10,
+      "end": 18,
+      "visual": "Red-clothed character beside vehicle; medium and close reaction views.",
+      "function": "Establish central character."
+    },
+    {
+      "start": 18,
+      "end": 26,
+      "visual": "Group of characters, vehicle occupant, character crossing space.",
+      "function": "Introduce witnesses and alternate viewpoints."
+    },
+    {
+      "start": 26,
+      "end": 36,
+      "visual": "Bespectacled character, vehicle, red-clothed character.",
+      "function": "Reaction coverage and continuity."
+    },
+    {
+      "start": 36,
+      "end": 46,
+      "visual": "Red-clothed character alone; taller contrasting character with group.",
+      "function": "Introduce contrast and tension."
+    },
+    {
+      "start": 46,
+      "end": 60,
+      "visual": "Confrontation, close reactions, group coverage, character down on ground.",
+      "function": "Escalate visual conflict."
+    },
+    {
+      "start": 60,
+      "end": 70,
+      "visual": "Phone/reaction close-ups and sad or surprised expressions.",
+      "function": "Emotional consequence."
+    },
+    {
+      "start": 70,
+      "end": 78,
+      "visual": "Elevated group view, over-shoulder, return to garage.",
+      "function": "Re-establish geography."
+    }
+  ],
+  "not_verified": [
+    "full story",
+    "voiceover transcript and language",
+    "narrator delivery",
+    "music/SFX separation",
+    "exact camera motion",
+    "full-video structure",
+    "view count/retention/CTR"
+  ],
+  "pipeline": [
+    "ffprobe",
+    "PySceneDetect",
+    "OpenCV",
+    "optional vision model",
+    "FFmpeg audio extraction",
+    "Faster-Whisper",
+    "optional librosa/Essentia",
+    "production JSON",
+    "Remotion render"
+  ]
+}
