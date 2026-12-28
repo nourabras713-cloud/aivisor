@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AIVISOR Scene Production Record",
+  "type": "object",
+  "required": [
+    "scene_id",
+    "narration_start",
+    "narration_end",
+    "beat",
+    "shot",
+    "visual",
+    "audio",
+    "continuity"
+  ],
+  "properties": {
+    "scene_id": {
+      "type": "string"
+    },
+    "narration_start": {
+      "type": "number",
+      "minimum": 0
+    },
+    "narration_end": {
+      "type": "number",
+      "minimum": 0
+    },
+    "narration_text": {
+      "type": "string"
+    },
+    "beat": {
+      "type": "object",
+      "required": [
+        "summary",
+        "viewer_takeaway"
+      ],
+      "properties": {
+        "summary": {
+          "type": "string"
+        },
+        "viewer_takeaway": {
+          "type": "string"
+        }
+      }
+    },
+    "shot": {
+      "type": "object",
+      "required": [
+        "size",
+        "angle",
+        "composition",
+        "camera_move"
+      ],
+      "properties": {
+        "size": {
+          "enum": [
+            "extreme_wide",
+            "wide",
+            "medium",
+            "close_up",
+            "extreme_close_up",
+            "insert"
+          ]
+        },
+        "angle": {
+          "type": "string"
+        },
+        "composition": {
+          "type": "string"
+        },
+        "camera_move": {
+          "type": "string"
+        }
+      }
+    },
+    "visual": {
+      "type": "object",
+      "required": [
+        "location_id",
+        "character_ids",
+        "prop_ids",
+        "action",
+        "expression",
+        "lighting",
+        "palette"
+      ],
+      "properties": {
+        "location_id": {
+          "type": "string"
+        },
+        "character_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "prop_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "action": {
+          "type": "string"
+        },
+        "expression": {
+          "type": "string"
+        },
+        "gaze": {
+          "type": "string"
+        },
+        "lighting": {
+          "type": "string"
+        },
+        "palette": {
+          "type": "string"
+        },
+        "transition_in": {
+          "type": "string"
+        },
+        "transition_out": {
+          "type": "string"
+        }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "properties": {
+        "narration_cue": {
+          "type": "string"
+        },
+        "music_cue": {
+          "type": "string"
+        },
+        "ambience": {
+          "type": "string"
+        },
+        "sfx": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "continuity": {
+      "type": "object",
+      "properties": {
+        "notes": {
+          "type": "string"
+        },
+        "review_status": {
+          "enum": [
+            "draft",
+            "needs_review",
+            "approved"
+          ]
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "asset_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}
