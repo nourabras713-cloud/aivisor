@@ -18,6 +18,7 @@ This creates:
 - `visual/contact-sheet.jpg`: visual overview of the timeline.
 - `audio-diagnostics.json`: approximate silence and signal-level diagnostics.
 - `production-manifest.json`: normalized scene list and production checklist.
+- `narration/narration-beats.json`: transcript grouped into timestamped narration beats and mapped to overlapping visual scenes (generated when transcription succeeds).
 
 ### Optional speech transcription
 
@@ -66,7 +67,9 @@ Important: GitHub Actions manual inputs do not accept a local video upload direc
 
 Audio capabilities:
 - speech-to-text transcript with segment and word timestamps;
+- narration beat grouping using sentence punctuation, pauses and maximum beat duration;
+- timestamp-based mapping between narration beats and detected visual scenes, ready for editorial correction;
 - approximate silence regions and RMS/peak levels;
 - audio track presence and technical metadata.
 
-It does not yet reliably identify every music cue or sound effect by semantic class. That requires a dedicated audio-event model/listening review and should be treated as a later enhancement, not claimed as complete.
+The narration beat mapper does not independently understand story meaning, emotion, sarcasm or metaphor; those labels still need editorial or language-model review. It does not yet reliably identify every music cue or sound effect by semantic class. That requires a dedicated audio-event model/listening review and should be treated as a later enhancement, not claimed as complete.
