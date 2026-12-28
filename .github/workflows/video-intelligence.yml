@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       video_url:
-        description: "Public YouTube video URL or direct MP4 URL"
+        description: "Public YouTube video URL"
         required: true
         type: string
       sample_every:
@@ -35,41 +35,29 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r remotion-cloud/video-intelligence/requirements.txt
-          pip install yt-dlp
-      - name: Download source video
+          python -m playwright install --with-deps chromium
+      - name: Capture sampled frames from YouTube player
         env:
           SOURCE_URL: ${{ inputs.video_url || 'https://youtu.be/g5LrOcNgcBg' }}
-          TUNELIO_API_KEY: ${{ secrets.TUNELIO_API_KEY }}
+          SAMPLE_EVERY: ${{ inputs.sample_every }}
         run: |
-          mkdir -p work/source
-          if [ -n "$TUNELIO_API_KEY" ]; then
-            echo "Using Tunelio API for YouTube download (up to 720p on trial)."
-            OUTPUT_FILE="work/source/reference.mp4" python remotion-cloud/video-intelligence/fetch_tunelio.py
-          else
-            echo "TUNELIO_API_KEY is not configured; falling back to yt-dlp."
-            yt-dlp --no-playlist --max-filesize 1G -f "bv*[height<=1080]+ba/b[height<=1080]/best" --merge-output-format mp4 -o "work/source/reference.%(ext)s" "$SOURCE_URL"
-          fi
-          SOURCE_FILE="$(find work/source -maxdepth 1 -type f | head -n 1)"
-          test -n "$SOURCE_FILE"
-          echo "SOURCE_FILE=$SOURCE_FILE" >> "$GITHUB_ENV"
-      - name: Analyze scenes and sampled frames
+          python remotion-cloud/video-intelligence/capture_youtube_browser.py \
+            --url "$SOURCE_URL" \
+            --output work/browser-frames \
+            --interval "$SAMPLE_EVERY" \
+            --max-duration 900
+      - name: Analyze captured frames and motion
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           ENABLE_VISION: ${{ inputs.enable_vision }}
-          SAMPLE_EVERY: ${{ inputs.sample_every }}
         run: |
           ARGS=""
           if [ "$ENABLE_VISION" = "true" ] && [ -n "$OPENAI_API_KEY" ]; then
             ARGS="--vision"
           fi
-          python remotion-cloud/video-intelligence/analyze_video.py \
-            --input "$SOURCE_FILE" \
-            --output work/video-analysis \
-            --sample-every "$SAMPLE_EVERY" $ARGS
-          python remotion-cloud/video-intelligence/analyze_motion.py \
-            --input "$SOURCE_FILE" \
-            --output work/video-analysis/motion-tracks.json \
-            --interval 0.5
+          python remotion-cloud/video-intelligence/analyze_browser_frames.py \
+            --capture work/browser-frames/browser-capture.json \
+            --output work/video-analysis $ARGS
       - name: Upload analysis report and contact sheet
         uses: actions/upload-artifact@v4
         with:
