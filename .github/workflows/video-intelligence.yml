@@ -45,7 +45,7 @@ jobs:
       - name: Capture sampled frames from YouTube player
         env:
           SOURCE_URL: ${{ inputs.video_url || 'https://youtu.be/g5LrOcNgcBg' }}
-          SAMPLE_EVERY: ${{ inputs.sample_every }}
+          SAMPLE_EVERY: ${{ inputs.sample_every || '1.5' }}
         run: |
           python remotion-cloud/video-intelligence/capture_youtube_browser.py \
             --url "$SOURCE_URL" \
