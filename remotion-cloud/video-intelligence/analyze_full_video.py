@@ -75,6 +75,14 @@ def main():
         tp=run(cmd)
         if tp.returncode == 0:
             transcript=json.loads((args.output/"transcript"/"transcript.json").read_text(encoding="utf-8"))
+            narration_cmd=[sys.executable,str(ROOT/"analyze_narration.py"),
+              "--transcript",str(args.output/"transcript"/"transcript.json"),
+              "--visual",str(args.output/"visual"/"analysis.json"),
+              "--output",str(args.output/"narration"/"narration-beats.json")]
+            np=run(narration_cmd)
+            if np.returncode:
+                sys.stderr.write(np.stderr)
+                raise SystemExit(np.returncode)
         else:
             transcript={"available":False,"error":(tp.stderr or tp.stdout)[-3000:],
                         "hint":"Install requirements-audio.txt before using --transcribe."}
@@ -95,12 +103,14 @@ def main():
       ],
       "audio_diagnostics":audio,
       "transcript":transcript,
+      "narration_analysis":"narration/narration-beats.json" if transcript and transcript.get("segments") else None,
       "remotion_ready":False,
       "remotion_note":"This is an analysis manifest, not a finished Remotion composition. Approve scene descriptions, assets, timing and audio mapping before rendering.",
       "quality_gates":[
         "Review contact-sheet.jpg and each detected scene boundary.",
         "Correct false cuts and missed dissolves/flash transitions.",
         "Review transcript against the actual narration and fix names/punctuation.",
+        "Review narration-beats.json and adjust beat boundaries and scene-to-line alignment.",
         "Listen to audio to label narration, music, ambience and individual effects.",
         "Add original visual assets and confirm character/location continuity.",
         "Render a short proof-of-concept and inspect it before full-length rendering."
