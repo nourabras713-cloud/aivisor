@@ -64,7 +64,7 @@ jobs:
       - name: Install Remotion
         run: npm install
       - name: Render first-pass narrated film (16:9)
-        run: npx remotion render src/index.ts AIVISOR_NARRATED_FILM out/aivisor-first-pass-landscape.mp4 --codec=h264 --crf=18
+        run: npx remotion render src/index.ts AIVISOR-NARRATED-FILM out/aivisor-first-pass-landscape.mp4 --codec=h264 --crf=18
       - name: Upload storyboard, transcript and render
         uses: actions/upload-artifact@v4
         with:
