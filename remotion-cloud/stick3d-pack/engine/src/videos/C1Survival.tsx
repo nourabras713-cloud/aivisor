@@ -6,6 +6,7 @@ import {Person, Lights} from "../style/kit";
 import {Floor, WallDoor, Glow, Dust} from "../style/props";
 import type {Look} from "../style/puppet";
 
+// C1 survival sequence — corrected cloud render build.
 const FPS=30;
 const hero: Look={skin:"#fffdf7",body:"#f5b900",outfit:"shirt",shirt:"#17213d",hair:"short",hairColor:"#10152c",shoe:"#343943"};
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
