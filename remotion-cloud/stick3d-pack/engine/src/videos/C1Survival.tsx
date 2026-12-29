@@ -2,7 +2,8 @@ import React from "react";
 import {AbsoluteFill, Sequence, useCurrentFrame, interpolate, Easing} from "remotion";
 import {ThreeCanvas} from "@remotion/three";
 import {Box, Ball, Cyl} from "../style/toon";
-import {Person, Lights, Floor, WallDoor, Glow, Dust} from "../style/kit";
+import {Person, Lights} from "../style/kit";
+import {Floor, WallDoor, Glow, Dust} from "../style/props";
 import type {Look} from "../style/puppet";
 
 const FPS=30;
