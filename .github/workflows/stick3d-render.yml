@@ -46,11 +46,11 @@ jobs:
               f.writeframes(b"\\x00\\x00\\x00\\x00" * int(rate * seconds))
           PY
       - name: Render NVIDIA 3D sample
-        run: npx remotion render src/index.ts NvidiaV4 out/stick3d-nvidia-v4.mp4 --gl=swangle --log=error
+        run: npx remotion render src/index.ts C1Survival out/C1-survival.mp4 --gl=swangle --log=error
       - name: Upload rendered video
         uses: actions/upload-artifact@v4
         with:
-          name: stick3d-cloud-sample
-          path: remotion-cloud/stick3d-pack/engine/out/stick3d-nvidia-v4.mp4
+          name: C1-survival-video
+          path: remotion-cloud/stick3d-pack/engine/out/C1-survival.mp4
           if-no-files-found: error
           retention-days: 14
