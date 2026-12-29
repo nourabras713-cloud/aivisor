@@ -33,17 +33,38 @@ jobs:
           python-version: "3.11"
       - name: Install Stick3D engine dependencies
         run: npm install --no-audit --no-fund
-      - name: Create temporary silent audio for visual smoke test
+      - name: Create cinematic soundtrack and cave sound effects
         run: |
           python - <<'PY'
-          import wave
-          rate = 48000
-          seconds = 22.1
+          import math, random, struct, wave
+          rate, seconds = 48000, 20.0
+          random.seed(12)
+          frames = bytearray()
+          for i in range(int(rate * seconds)):
+              t = i / rate
+              fade = min(1.0, t / 1.4, (seconds - t) / 1.0)
+              bed = (0.10 * math.sin(2*math.pi*55*t) +
+                     0.055 * math.sin(2*math.pi*(82 + 3*math.sin(t*.3))*t) +
+                     0.035 * math.sin(2*math.pi*110*t) +
+                     0.018 * math.sin(2*math.pi*220*t + math.sin(t*.7)))
+              swell = 0.0
+              for center, strength, width in [(3.8,.30,.55),(8.1,.40,.48),(12.8,.24,.65),(17.0,.34,.55)]:
+                  d = t-center
+                  if abs(d) < 1.5:
+                      env = math.exp(-abs(d)*3.0)
+                      noise = random.uniform(-1,1)
+                      swell += strength * env * (0.55*noise + 0.45*math.sin(2*math.pi*(38+12*max(d,0))*d))
+              # quiet airy high layer and a hopeful resolving tone near the escape
+              air = 0.018 * random.uniform(-1,1) * (0.5+0.5*math.sin(t*1.1))
+              resolve = 0.0
+              if t > 15.0:
+                  q = min(1.0,(t-15.0)/3.0)
+                  resolve = q * (0.045*math.sin(2*math.pi*164.81*t) + 0.035*math.sin(2*math.pi*196*t))
+              sample = max(-0.88, min(0.88, (bed+swell+air+resolve)*fade))
+              v = int(sample * 32767)
+              frames += struct.pack("<hh", v, v)
           with wave.open("public/mix.wav", "wb") as f:
-              f.setnchannels(2)
-              f.setsampwidth(2)
-              f.setframerate(rate)
-              f.writeframes(b"\\x00\\x00\\x00\\x00" * int(rate * seconds))
+              f.setnchannels(2); f.setsampwidth(2); f.setframerate(rate); f.writeframes(frames)
           PY
       - name: Render NVIDIA 3D sample
         run: npx remotion render src/index.ts C1Survival out/C1-survival.mp4 --gl=swangle --log=error
