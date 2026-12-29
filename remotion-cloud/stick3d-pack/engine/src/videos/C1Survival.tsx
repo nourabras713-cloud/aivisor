@@ -1,5 +1,5 @@
 import React from "react";
-import {AbsoluteFill, Sequence, useCurrentFrame, interpolate, Easing} from "remotion";
+import {AbsoluteFill, Sequence, useCurrentFrame, interpolate, Easing, Audio, staticFile} from "remotion";
 import {ThreeCanvas} from "@remotion/three";
 import {Box, Ball, Cyl} from "../style/toon";
 import {Person, Lights} from "../style/kit";
@@ -39,6 +39,7 @@ const Scene:React.FC<{mode:number}> = ({mode})=>{
 };
 const Overlay:React.FC<{text:string;sub?:string}> = ({text,sub})=><AbsoluteFill style={{justifyContent:"flex-end",alignItems:"center",paddingBottom:210,pointerEvents:"none"}}><div style={{fontFamily:"Arial",fontWeight:900,fontSize:47,color:"#fff",textAlign:"center",textShadow:"0 4px 16px #000",padding:"12px 24px",background:"rgba(4,9,18,.58)",borderRadius:18}}>{text}</div>{sub?<div style={{fontFamily:"Arial",fontWeight:700,fontSize:25,color:"#ffd36a",marginTop:16,textShadow:"0 3px 8px #000"}}>{sub}</div>:null}</AbsoluteFill>;
 export const C1Survival:React.FC=()=> <AbsoluteFill style={{background:"#101827"}}>
+ <Audio src={staticFile("mix.wav")} volume={0.72}/>
  <Shot from={0} duration={150}><Scene mode={0}/><Caption from={0}>HE HEARD SOMETHING BELOW</Caption><Overlay text="THE CAVE WAS COLLAPSING"/></Shot>
  <Shot from={150} duration={150}><Scene mode={1}/><Caption from={0}>THERE WAS NO WAY BACK</Caption><Overlay text="ROCKS FELL AROUND HIM" sub="ONE WRONG MOVE…"/></Shot>
  <Shot from={300} duration={150}><Scene mode={2}/><Caption from={0}>THEN HE SAW A SMALL OPENING</Caption><Overlay text="A TINY GAP. A LAST CHANCE."/></Shot>
