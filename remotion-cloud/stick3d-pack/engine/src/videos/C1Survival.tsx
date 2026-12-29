@@ -43,5 +43,5 @@ export const C1Survival:React.FC=()=> <AbsoluteFill style={{background:"#101827"
  <Shot from={0} duration={150}><Scene mode={0}/><Caption from={0}>HE HEARD SOMETHING BELOW</Caption><Overlay text="THE CAVE WAS COLLAPSING"/></Shot>
  <Shot from={150} duration={150}><Scene mode={1}/><Caption from={0}>THERE WAS NO WAY BACK</Caption><Overlay text="ROCKS FELL AROUND HIM" sub="ONE WRONG MOVE…"/></Shot>
  <Shot from={300} duration={150}><Scene mode={2}/><Caption from={0}>THEN HE SAW A SMALL OPENING</Caption><Overlay text="A TINY GAP. A LAST CHANCE."/></Shot>
- <Shot from={450} duration={150}><Scene mode={3}/><Caption from={0}>HE REFUSED TO GIVE UP</Caption><Overlay text="HE MADE IT OUT" sub="WOULD YOU HAVE KEPT GOING?"/></Shot>
+ <Shot from={450} duration={150}><Scene mode={3}/><Caption from={0}>HE REFUSED TO GIVE UP</Caption><Overlay text="HE MADE IT OUT" sub="THEN LEFT A MARK TO GUIDE THE NEXT SURVIVOR"/></Shot>
  </AbsoluteFill>;
