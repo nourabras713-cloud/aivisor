@@ -225,5 +225,58 @@ sc.render.image_settings.color_mode="RGBA"
 sc.render.use_freestyle=True
 sc.render.line_thickness=1.8
 sc.camera.data.dof.use_dof=False
+
+# --- Production master organization and rigid starter bindings ---
+# Keep the character asset separate from studio camera, lights and backdrop.
+character_col = bpy.data.collections.new("MASTER_Character_Rig")
+bpy.context.scene.collection.children.link(character_col)
+studio_names = {"Camera", "Plane"}
+for obj in list(bpy.context.scene.objects):
+    if obj == bpy.context.scene.camera or obj.type in {"LIGHT", "CAMERA"}:
+        continue
+    if obj.name.startswith("Plane"):
+        continue
+    for col in list(obj.users_collection):
+        col.objects.unlink(obj)
+    character_col.objects.link(obj)
+
+# Rigid bone parenting makes every modeled part follow its intended control.
+# This is a reliable first animation blockout; deformation weights/face controls
+# are deliberately left for the next rig-polish pass.
+def bind_to_bone(obj, bone_name):
+    obj.parent = rig
+    obj.parent_type = "BONE"
+    obj.parent_bone = bone_name
+    obj.matrix_parent_inverse = rig.matrix_world.inverted()
+
+for obj in list(character_col.objects):
+    if obj == rig:
+        continue
+    n = obj.name.lower()
+    if any(k in n for k in ("head", "hair", "eye", "brow", "smile", "nose", "ear", "cheek")):
+        target = "head"
+    elif any(k in n for k in ("sleeve upper", "hoodie torso", "hoodie ink", "hood collar", "hood outer", "hood opening", "kangaroo", "drawstring", "pocket", "hoodie fold", "neck")):
+        target = "spine"
+    elif any(k in n for k in ("sleeve forearm", "cuff", "palm", "peace finger", "fingertip", "curled finger", "knuckle", "thumb")):
+        target = "forearm." + ("L" if n.endswith(" l") or " l" in n else "R")
+    elif "sleeve upper" in n:
+        target = "upper_arm." + ("L" if n.endswith(" l") else "R")
+    elif any(k in n for k in ("trouser leg upper", "knee seam")):
+        target = "thigh." + ("L" if n.endswith(" l") else "R")
+    elif any(k in n for k in ("trouser shin", "sneaker")):
+        target = "shin." + ("L" if n.endswith(" l") else "R")
+    else:
+        target = "spine"
+    if arm.bones.get(target):
+        bind_to_bone(obj, target)
+
+rig.name = "Hero_Rig"
+rig.data.name = "Hero_Production_Armature"
+rig.show_in_front = True
+character_col["asset_status"] = "starter_rigged_preview"
+character_col["next_pass"] = "deformation_weights_face_controls_and_animation_validation"
+
+# Save the reusable master and a clean preview from the same scene.
+sc.render.filepath = os.path.abspath("whatif_hero_turntable.png")
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("whatif_hero.blend"))
 bpy.ops.render.render(write_still=True)
