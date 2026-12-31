@@ -217,7 +217,10 @@ sc.render.resolution_x=1024; sc.render.resolution_y=1024; sc.render.resolution_p
 sc.render.image_settings.file_format='PNG'; sc.render.filepath=os.path.abspath("whatif_hero_turntable.png")
 sc.render.fps=30; sc.frame_end=90
 sc.view_settings.view_transform='Standard'
-sc.view_settings.look="Medium High Contrast"\n# Bold graphic contour rendering for the 2D gaming-avatar finish.\nsc.render.use_freestyle=True\nsc.render.line_thickness=1.8
+sc.view_settings.look="Medium High Contrast"
+# Bold graphic contour rendering for the 2D gaming-avatar finish.
+sc.render.use_freestyle=True
+sc.render.line_thickness=1.8
 sc.camera.data.dof.use_dof=False
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("whatif_hero.blend"))
 bpy.ops.render.render(write_still=True)
