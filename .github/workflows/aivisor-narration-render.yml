@@ -67,16 +67,21 @@ jobs:
           blender --background --python video-intelligence/render_blender_scenes.py -- --plan public/production/scene-plan.json
           python video-intelligence/generate_free_soundtrack.py --plan public/production/scene-plan.json --output work/production/ambient-score.wav
           ffmpeg -y -i work/production/ambient-score.wav -codec:a libmp3lame -b:a 160k public/production/ambient-score.mp3
-      - name: Install Remotion
-        run: npm install
-      - name: Render first-pass narrated film (16:9)
-        run: npx remotion render src/index.ts AIVISOR-NARRATED-FILM out/aivisor-first-pass-landscape.mp4 --codec=h264 --crf=18
+      - name: Render complete 3D film in Blender (animation, camera, edit and audio)
+        run: |
+          mkdir -p out
+          blender --background --python video-intelligence/blender_full_production.py -- \\
+            --plan public/production/scene-plan.json \\
+            --narration public/production/narration.mp3 \\
+            --music public/production/ambient-score.mp3 \\
+            --output out/aivisor-blender-full-production.mp4 \\
+            --fps 30 --width 1280 --height 720
       - name: Upload storyboard, transcript and render
         uses: actions/upload-artifact@v4
         with:
-          name: aivisor-narration-first-pass
+          name: aivisor-blender-full-production
           path: |
-            remotion-cloud/out/aivisor-first-pass-*.mp4
+            remotion-cloud/out/aivisor-blender-full-production.mp4
             remotion-cloud/public/production/scene-plan.json
             remotion-cloud/public/production/ambient-score.mp3
             remotion-cloud/work/production/transcript/transcript.json
