@@ -8,9 +8,9 @@ def mat(name, color, rough=.42, metallic=0):
     m=bpy.data.materials.new(name); m.diffuse_color=(*color,1); m.use_nodes=True
     p=m.node_tree.nodes.get("Principled BSDF")
     p.inputs["Base Color"].default_value=(*color,1); p.inputs["Roughness"].default_value=rough
-    p.inputs["Metallic"].default_value=0.0
+    p.inputs["Metallic"].default_value=metal
     if "Specular IOR Level" in p.inputs: p.inputs["Specular IOR Level"].default_value=0.0
-    if "Coat Weight" in p.inputs: p.inputs["Coat Weight"].default_value=0.0lic
+    if "Coat Weight" in p.inputs: p.inputs["Coat Weight"].default_value=0.0
     return m
 
 outline=mat("Heavy ink outline",(0.004,.002,.006),.65)
