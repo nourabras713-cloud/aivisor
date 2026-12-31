@@ -39,10 +39,24 @@ uv("Hoodie_Pocket",(0,-.35,1.60),(.30,.045,.16),green)
 uv("Head_Gold",(0,-.015,2.92),(.73,.59,.72),gold)
 # ears
 for x in (-.70,.70): uv("Ear",(x,-.005,2.92),(.14,.13,.20),gold)
-# hair cap + locks
-uv("Hair_Cap",(0,.015,3.48),(.73,.59,.39),red)
-for x,z,rx,rz,ang in [(-.48,3.62,.25,.38,-.55),(-.20,3.76,.25,.40,-.2),(.10,3.78,.25,.42,.12),(.40,3.65,.25,.37,.5),(.60,3.48,.20,.30,.7)]:
-    o=uv("Hair_Lock",(x,-.02,z),(rx,.46,rz),red);o.rotation_euler[1]=ang
+# Sculpt-like swept hair cap with tapered curved locks (not stacked spheres).
+uv("Hair_Cap", (0,.035,3.48), (.77,.61,.43), red)
+def hair_lock(name, coords, radius=.13):
+    cu=bpy.data.curves.new(name, 'CURVE'); cu.dimensions='3D'; cu.resolution_u=24
+    cu.bevel_depth=radius; cu.bevel_resolution=5; cu.resolution_u=24
+    sp=cu.splines.new('BEZIER'); sp.bezier_points.add(len(coords)-1)
+    for bp,co in zip(sp.bezier_points,coords):
+        bp.co=co; bp.handle_left_type='AUTO'; bp.handle_right_type='AUTO'
+    sp.resolution_u=16
+    ob=bpy.data.objects.new(name,cu); bpy.context.collection.objects.link(ob); cu.materials.append(red)
+    return ob
+# Swept crown locks flow from the back/crown toward the forehead and curl upward at tips.
+hair_lock("Hair_Swoop_Main",[(-.60,-.36,3.55),(-.34,-.57,3.88),(.10,-.57,3.94),(.48,-.38,3.72),(.30,-.54,3.45)],.17)
+hair_lock("Hair_Swoop_Left",[(-.72,-.20,3.42),(-.78,-.42,3.70),(-.55,-.53,3.83),(-.30,-.57,3.72)],.14)
+hair_lock("Hair_Swoop_Right",[(.12,-.46,3.83),(.50,-.44,3.90),(.70,-.24,3.68),(.56,-.46,3.48)],.14)
+hair_lock("Hair_Front_Flick",[(-.38,-.54,3.60),(-.12,-.64,3.68),(.10,-.63,3.52),(.22,-.58,3.38)],.12)
+for side in (-1,1):
+    hair_lock("Hair_Side_Lock",[(side*.57,-.20,3.53),(side*.78,-.28,3.35),(side*.72,-.32,3.12)],.12)
 # face on -Y
 for x in (-.27,.27):
     uv("Eye_White",(x,-.548,3.03),(.145,.065,.18),white)
