@@ -117,12 +117,9 @@ root.location=(0,.10,.03); root.rotation_euler=(math.radians(2),0,0)
 root.keyframe_insert(data_path="location",frame=150)
 root.keyframe_insert(data_path="rotation_euler",frame=150)
 
-# Smooth all animation curves.
-for obj in (root, cam):
-    if obj.animation_data and obj.animation_data.action:
-        for fc in obj.animation_data.action.fcurves:
-            for kp in fc.keyframe_points:
-                kp.interpolation="BEZIER"
+# Blender 5.x stores action curves in layered action data; keyframes created
+# above already use Blender's default Bezier interpolation. Avoid the removed
+# legacy Action.fcurves API so this script remains compatible with Blender 5.x.
 
 scene.frame_start=1; scene.frame_end=150; scene.render.fps=30
 scene.render.resolution_x=1280; scene.render.resolution_y=720; scene.render.resolution_percentage=100
