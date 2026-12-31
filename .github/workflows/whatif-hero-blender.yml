@@ -1,0 +1,37 @@
+name: Build What-If Hero in Blender
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [remotion-cloud-setup]
+    paths:
+      - "blender/characters/whatif_hero_model.py"
+      - ".github/workflows/whatif-hero-blender.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  blender-character:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Build character and render preview
+        run: |
+          mkdir -p output/whatif-hero
+          cd output/whatif-hero
+          blender --background --python "$GITHUB_WORKSPACE/blender/characters/whatif_hero_model.py"
+      - name: Upload Blender character and preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: whatif-hero-blender-model
+          path: |
+            output/whatif-hero/whatif_hero.blend
+            output/whatif-hero/whatif_hero_turntable.png
+          if-no-files-found: error
+          retention-days: 14
