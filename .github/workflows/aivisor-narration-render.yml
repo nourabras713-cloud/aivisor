@@ -63,7 +63,6 @@ jobs:
         run: |
           python video-intelligence/transcribe_audio.py --input public/production/narration.mp3 --output work/production/transcript --model "$WHISPER_MODEL" --language auto
           python video-intelligence/build_production_plan.py --transcript work/production/transcript/transcript.json --output public/production/scene-plan.json --audio-file public/production/narration.mp3
-          python video-intelligence/generate_free_scene_art.py --plan public/production/scene-plan.json
           blender --background --python video-intelligence/render_blender_scenes.py -- --plan public/production/scene-plan.json
           python video-intelligence/generate_free_soundtrack.py --plan public/production/scene-plan.json --output work/production/ambient-score.wav
           ffmpeg -y -i work/production/ambient-score.wav -codec:a libmp3lame -b:a 160k public/production/ambient-score.mp3
