@@ -11,6 +11,7 @@ def mat(name, color, rough=.42, metallic=0):
     p.inputs["Metallic"].default_value=metallic
     return m
 
+outline=mat("Heavy ink outline",(0.004,.002,.006),.65)
 skin=mat("Skin | golden yellow",(1.0,.62,.035))
 skin_hi=mat("Skin highlights",(1.0,.78,.12))
 hair=mat("Hair | vivid scarlet",(0.78,.008,.018),.3)
@@ -74,7 +75,7 @@ def swept_lock(name, coords, width=.20, thickness=.105, material=hair):
         side=tangent.cross(Vector((0,1,0)))
         if side.length<.001: side=Vector((1,0,0))
         side.normalize(); normal=tangent.cross(side).normalized()
-        taper=max(.025, min(1.0, .32+t*2.8, .16+(1-t)*5.5))
+        taper=max(.008, min(1.0, .12+t*3.2, .06+(1-t)*7.0))
         w=width*taper; h=thickness*taper
         for j in range(sides):
             ang=2*math.pi*j/sides
@@ -91,18 +92,21 @@ def swept_lock(name, coords, width=.20, thickness=.105, material=hair):
     return ob
 
 # --- Body and oversized head silhouette ---
-uv("Hoodie torso",(0,0,1.62),(.64,.39,.78),green)
+uv("Hoodie ink silhouette",(0,.015,1.62),(.685,.425,.825),outline)
+uv("Hoodie torso",(0,-.025,1.62),(.64,.39,.78),green)
 uv("Hood collar",(0,-.10,2.18),(.43,.34,.20),green_dark)
 uv("Hood outer rim",(0,.17,2.20),(.51,.30,.42),green)
 uv("Hood opening",(0,-.245,2.20),(.31,.08,.29),black)
 # broad hood opening and neckline
 uv("Neck",(0,-.01,2.38),(.23,.22,.25),skin)
 # head: large, smooth, softly squared round silhouette
-uv("Head",(0,-.055,3.12),(.88,.70,.82),skin)
+uv("Head ink silhouette",(0,-.025,3.12),(.925,.735,.865),outline)
+uv("Head",(0,-.075,3.12),(.88,.70,.82),skin)
 for x in (-.84,.84):
     uv("Ear",(x,-.035,3.05),(.16,.15,.23),skin)
 # Hair cap sits around crown and wraps side/back
-uv("Hair base",(0,.015,3.78),(.91,.69,.47),hair)
+uv("Hair base ink silhouette",(0,.015,3.78),(.955,.725,.515),outline)
+uv("Hair base",(0,-.005,3.80),(.91,.69,.47),hair)
 # Back/side locks frame the head
 swept_lock("Hair side left",[(-.70,.00,3.83),(-.91,-.02,3.56),(-.89,-.12,3.20),(-.76,-.28,3.02)],.18,.12,hair_dark)
 swept_lock("Hair side left shine",[(-.68,-.12,3.80),(-.84,-.25,3.54),(-.82,-.32,3.32)],.14,.09,hair_hi)
@@ -120,11 +124,12 @@ swept_lock("Hair flick far right",[(.64,-.28,3.93),(.92,-.20,4.14),(1.02,-.10,4.
 
 # Face: heavy expressive brows, half-lidded black eyes, confident smile
 for x,angle in [(-.34,-.12),(.34,.12)]:
-    uv("Eye black",(x,-.675,3.16),(.205,.075,.265),eye,rot=(0,angle,0))
+    uv("Eye ink rim",(x,-.694,3.16),(.225,.085,.285),outline,rot=(0,angle,0))
+    uv("Eye black",(x,-.720,3.16),(.205,.075,.265),eye,rot=(0,angle,0))
     uv("Eye glint",(x-.045,-.744,3.23),(.035,.018,.045),white)
-    brow=uv("Thick eyebrow",(x,-.675,3.52),(.29,.075,.085),black,rot=(0,angle,0))
+    brow=uv("Thick eyebrow",(x,-.720,3.52),(.31,.085,.095),black,rot=(0,angle,0))
 # smile curve
-curve_line("Confident smile",[(-.22,-.724,2.83),(0,-.755,2.75),(.22,-.724,2.83)],.035,black)
+curve_line("Confident smile",[(-.24,-.755,2.83),(0,-.785,2.75),(.24,-.755,2.83)],.045,black)
 # small nose, subtle cheek warmth
 uv("Nose",(0,-.715,2.98),(.075,.055,.085),skin_hi)
 for x in (-.52,.52): uv("Cheek warm tint",(x,-.625,2.91),(.11,.025,.055),skin_hi)
