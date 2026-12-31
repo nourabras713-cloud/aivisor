@@ -129,10 +129,12 @@ for name in ("Red hair cap", "Red hair spike 00", "Red hair spike 01", "Red hair
 scene.frame_start=1
 scene.frame_end=150
 scene.render.fps=30
-scene.render.resolution_x=1280
-scene.render.resolution_y=720
+scene.render.resolution_x=640
+scene.render.resolution_y=360
 scene.render.resolution_percentage=100
 scene.render.engine="BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items else "BLENDER_EEVEE"
+if hasattr(scene, "eevee"):
+    scene.eevee.taa_render_samples = 8
 scene.render.image_settings.file_format="PNG"
 scene.render.image_settings.color_mode="RGB"
 scene.render.film_transparent=False
