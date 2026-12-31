@@ -29,12 +29,13 @@ jobs:
       - name: Check master collection
         run: |
           blender --background "$GITHUB_WORKSPACE/blender/characters/Master_Character_LOCKED.blend" --python-expr "import bpy; assert bpy.data.collections.get('MASTER_Character_Rig'), 'MASTER_Character_Rig collection missing'; print('MASTER_COLLECTION_OK')"
-      - name: Load master and create Library Override
+      - name: Run the exact master override command
         run: |
-          mkdir -p output/whatif-hero
-          cd output/whatif-hero
-          blender --background --python "$GITHUB_WORKSPACE/blender/characters/load_master_character.py"
-      - name: Upload Blender character and preview
+          mkdir -p "$GITHUB_WORKSPACE/output/whatif-hero"
+          cp "$GITHUB_WORKSPACE/blender/characters/Master_Character_LOCKED.blend" "$GITHUB_WORKSPACE/output/whatif-hero/Master_Character_LOCKED.blend"
+          cd "$GITHUB_WORKSPACE/output/whatif-hero"
+          blender --background --python "$GITHUB_WORKSPACE/blender/characters/load_master_character.py" --python-expr "import bpy; bpy.ops.wm.save_as_mainfile(filepath='whatif_master_character_scene.blend')"
+      - name: Upload Blender scene and preview
         uses: actions/upload-artifact@v4
         with:
           name: whatif-hero-blender-model
