@@ -5,7 +5,8 @@ on:
   push:
     branches: [remotion-cloud-setup]
     paths:
-      - "blender/characters/whatif_hero_model.py"
+      - "blender/characters/build_master_character.py"
+      - "blender/characters/load_master_character.py"
       - ".github/workflows/whatif-hero-blender.yml"
 
 permissions:
@@ -21,9 +22,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y blender libegl1 libgl1
-      - name: Check for locked master character
+      - name: Build locked master character
         run: |
-          test -f "$GITHUB_WORKSPACE/blender/characters/Master_Character_LOCKED.blend" || { echo "::error::Missing blender/characters/Master_Character_LOCKED.blend. Add the master .blend asset containing collection MASTER_Character_Rig."; exit 1; }
+          blender --background --python "$GITHUB_WORKSPACE/blender/characters/build_master_character.py"
+          test -f "$GITHUB_WORKSPACE/blender/characters/Master_Character_LOCKED.blend"
+      - name: Check master collection
+        run: |
+          blender --background "$GITHUB_WORKSPACE/blender/characters/Master_Character_LOCKED.blend" --python-expr "import bpy; assert bpy.data.collections.get('MASTER_Character_Rig'), 'MASTER_Character_Rig collection missing'; print('MASTER_COLLECTION_OK')"
       - name: Load master and create Library Override
         run: |
           mkdir -p output/whatif-hero
@@ -35,5 +40,6 @@ jobs:
           name: whatif-hero-blender-model
           path: |
             output/whatif-hero/whatif_master_character_scene.blend
+            blender/characters/whatif_master_preview.png
           if-no-files-found: error
           retention-days: 14
