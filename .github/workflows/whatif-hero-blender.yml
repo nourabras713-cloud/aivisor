@@ -31,6 +31,12 @@ jobs:
           test -s whatif_hero_turntable.png
           cp whatif_hero.blend Master_Character_LOCKED.blend
           cp whatif_hero_turntable.png "$GITHUB_WORKSPACE/blender/characters/whatif_hero_preview.png"
+      - name: Create and render first animated Blender scene
+        run: |
+          cd "$GITHUB_WORKSPACE/output/whatif-hero"
+          blender --background --python "$GITHUB_WORKSPACE/blender/scenes/animate_hero_test.py"
+          test -s hero_animation_test.blend
+          test -s hero_animation_test.mp4
       - name: Validate master collection and rig
         run: |
           cd "$GITHUB_WORKSPACE/output/whatif-hero"
@@ -47,5 +53,7 @@ jobs:
             output/whatif-hero/Master_Character_LOCKED.blend
             output/whatif-hero/whatif_hero_turntable.png
             output/whatif-hero/whatif_master_character_scene.blend
+            output/whatif-hero/hero_animation_test.blend
+            output/whatif-hero/hero_animation_test.mp4
           if-no-files-found: error
           retention-days: 14
