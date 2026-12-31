@@ -1,0 +1,29 @@
+name: AIVISOR Cloud Environment Diagnostic (No Install)
+on:
+  push:
+    branches:
+      - remotion-cloud-setup
+    paths:
+      - "remotion-cloud/tools/cloud_environment_diagnostic.py"
+      - ".github/workflows/aivisor-cloud-diagnostic.yml"
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-cloud-setup
+      - name: Check existing tools and run disposable probes (no installs)
+        run: python3 remotion-cloud/tools/cloud_environment_diagnostic.py
+      - name: Upload diagnostic report and test output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aivisor-cloud-environment-diagnostic
+          path: remotion-cloud/out/cloud-diagnostics/
+          if-no-files-found: warn
+          retention-days: 7
