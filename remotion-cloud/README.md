@@ -10,12 +10,13 @@ Open the `Render Virtual Persona video` workflow in GitHub Actions to inspect th
 
 Google Drive automatic sync has not been configured; the rendered artifact is downloaded from GitHub Actions.
 
-## AIVISOR narration-to-render pipeline
+## AIVISOR Blender-only production pipeline
 
-A first-pass narrated-film pipeline is available:
-- Run **Actions → AIVISOR Narration to First Render**.
-- Add your narration MP3/WAV to the selected branch (or use a repository path that already exists) and enter that repository-relative path, for example `media/narration.mp3`.
-- Choose a Whisper model. The workflow transcribes the narration, creates a timestamped draft scene plan, and renders a 16:9 Remotion video with the narration track.
-- Download the artifact `aivisor-narration-first-pass` for the MP4, transcript, SRT and scene plan.
+The AIVISOR narration workflow now uses Blender as the production and final-render engine:
+- Blender builds original procedural 3D environments and a stylized character for each timed narration segment.
+- Blender animates the character, camera and shot timeline, renders the 3D shots, assembles the edit in its Video Sequence Editor, mixes narration with the generated ambient score, and exports the final H.264 MP4.
+- The workflow no longer uses Remotion for the AIVISOR final video render.
+- The production script is `video-intelligence/blender_full_production.py`. It is invoked by `.github/workflows/aivisor-narration-render.yml`.
+- The input narration MP3/WAV must already exist in the selected repository branch at the workflow input path. The workflow creates the scene plan and ambient music before Blender renders.
 
-The workflow installs Blender in the GitHub Actions Linux runner and uses `render_blender_scenes.py` to create original procedural 3D scene plates (simple environments and a stylized human figure) as PNGs. Remotion then animates each plate full-frame with varied camera drift/zoom and combines it with narration and a basic original procedural ambient score. No paid image/video API or key is required. These are simple geometry-based 3D renders, not photorealistic AI images, detailed character rigs, or true character animation. The procedural score is a basic ambient bed, not realistic Foley or a full sound-effects library. The workflow still needs a narration file already present in the selected repository branch. Review transcript, scene boundaries, 3D renders and audio mix before publishing.
+Important quality boundary: this is a free procedural Blender foundation, not a finished studio-grade character animation system. The character is built from simple geometry and has basic keyframed movement; it does not yet have a detailed custom model, a production armature/rig, lip-sync, sophisticated facial acting, or realistic motion capture. Environments are procedural 3D sets rather than AI-generated photorealistic locations. The result must be previewed and quality-checked before publishing.
