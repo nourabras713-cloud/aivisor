@@ -5,7 +5,6 @@ on:
   push:
     branches: [remotion-cloud-setup]
     paths:
-      - "blender/characters/build_master_character.py"
       - "blender/characters/load_master_character.py"
       - ".github/workflows/whatif-hero-blender.yml"
 
@@ -22,10 +21,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y blender libegl1 libgl1
-      - name: Build locked master character
+      - name: Verify approved master character asset
         run: |
-          blender --background --python "$GITHUB_WORKSPACE/blender/characters/build_master_character.py"
-          test -f "$GITHUB_WORKSPACE/blender/characters/Master_Character_LOCKED.blend"
+          if [ ! -f "$GITHUB_WORKSPACE/blender/characters/Master_Character_LOCKED.blend" ]; then
+            echo "::error::Approved Master_Character_LOCKED.blend is missing. The old procedural placeholder is intentionally disabled because it does not match the approved reference character."
+            echo "Add the correctly modeled and rigged Blender master file at blender/characters/Master_Character_LOCKED.blend before running the override step."
+            exit 1
+          fi
       - name: Check master collection
         run: |
           blender --background "$GITHUB_WORKSPACE/blender/characters/Master_Character_LOCKED.blend" --python-expr "import bpy; assert bpy.data.collections.get('MASTER_Character_Rig'), 'MASTER_Character_Rig collection missing'; print('MASTER_COLLECTION_OK')"
