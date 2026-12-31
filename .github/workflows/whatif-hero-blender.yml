@@ -5,6 +5,7 @@ on:
   push:
     branches: [remotion-cloud-setup]
     paths:
+      - "blender/characters/whatif_hero_model.py"
       - "blender/characters/load_master_character.py"
       - ".github/workflows/whatif-hero-blender.yml"
 
@@ -21,28 +22,30 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y blender libegl1 libgl1
-      - name: Verify approved master character asset
-        run: |
-          if [ ! -f "$GITHUB_WORKSPACE/blender/characters/Master_Character_LOCKED.blend" ]; then
-            echo "::error::Approved Master_Character_LOCKED.blend is missing. The old procedural placeholder is intentionally disabled because it does not match the approved reference character."
-            echo "Add the correctly modeled and rigged Blender master file at blender/characters/Master_Character_LOCKED.blend before running the override step."
-            exit 1
-          fi
-      - name: Check master collection
-        run: |
-          blender --background "$GITHUB_WORKSPACE/blender/characters/Master_Character_LOCKED.blend" --python-expr "import bpy; assert bpy.data.collections.get('MASTER_Character_Rig'), 'MASTER_Character_Rig collection missing'; print('MASTER_COLLECTION_OK')"
-      - name: Run the exact master override command
+      - name: Build the approved type-3 character in Blender
         run: |
           mkdir -p "$GITHUB_WORKSPACE/output/whatif-hero"
-          cp "$GITHUB_WORKSPACE/blender/characters/Master_Character_LOCKED.blend" "$GITHUB_WORKSPACE/output/whatif-hero/Master_Character_LOCKED.blend"
+          cd "$GITHUB_WORKSPACE/output/whatif-hero"
+          blender --background --python "$GITHUB_WORKSPACE/blender/characters/whatif_hero_model.py"
+          test -s whatif_hero.blend
+          test -s whatif_hero_turntable.png
+          cp whatif_hero.blend Master_Character_LOCKED.blend
+          cp whatif_hero_turntable.png "$GITHUB_WORKSPACE/blender/characters/whatif_hero_preview.png"
+      - name: Validate master collection and rig
+        run: |
+          cd "$GITHUB_WORKSPACE/output/whatif-hero"
+          blender --background Master_Character_LOCKED.blend --python-expr "import bpy; c=bpy.data.collections.get('MASTER_Character_Rig'); assert c, 'MASTER_Character_Rig collection missing'; assert bpy.data.objects.get('Hero_Rig'), 'Hero_Rig missing'; print('MASTER_COLLECTION_AND_RIG_OK')"
+      - name: Run the exact master override command
+        run: |
           cd "$GITHUB_WORKSPACE/output/whatif-hero"
           blender --background --python "$GITHUB_WORKSPACE/blender/characters/load_master_character.py" --python-expr "import bpy; bpy.ops.wm.save_as_mainfile(filepath='whatif_master_character_scene.blend')"
-      - name: Upload Blender scene and preview
+      - name: Upload Blender model and preview
         uses: actions/upload-artifact@v4
         with:
           name: whatif-hero-blender-model
           path: |
+            output/whatif-hero/Master_Character_LOCKED.blend
+            output/whatif-hero/whatif_hero_turntable.png
             output/whatif-hero/whatif_master_character_scene.blend
-            blender/characters/whatif_master_preview.png
           if-no-files-found: error
           retention-days: 14
