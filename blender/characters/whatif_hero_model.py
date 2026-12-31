@@ -94,11 +94,11 @@ def swept_lock(name, coords, width=.20, thickness=.105, material=hair):
 uv("Hoodie torso",(0,0,1.62),(.64,.39,.78),green)
 uv("Hood collar",(0,-.10,2.18),(.43,.34,.20),green_dark)
 uv("Hood outer rim",(0,.17,2.20),(.51,.30,.42),green)
-uv("Hood opening",(0,-.245,2.20),(. thirty if False else .31,.08,.29),black)
+uv("Hood opening",(0,-.245,2.20),(.31,.08,.29),black)
 # broad hood opening and neckline
 uv("Neck",(0,-.01,2.38),(.23,.22,.25),skin)
 # head: large, smooth, softly squared round silhouette
-uv("Head",(0,-.055,3.12),(.88,. sixty if False else .70,.82),skin)
+uv("Head",(0,-.055,3.12),(.88,.70,.82),skin)
 for x in (-.84,.84):
     uv("Ear",(x,-.035,3.05),(.16,.15,.23),skin)
 # Hair cap sits around crown and wraps side/back
