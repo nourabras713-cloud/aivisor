@@ -117,6 +117,30 @@ root.location=(0,.10,.03); root.rotation_euler=(math.radians(2),0,0)
 root.keyframe_insert(data_path="location",frame=150)
 root.keyframe_insert(data_path="rotation_euler",frame=150)
 
+# Animate separate character parts to create distinct poses on every rendered frame.
+# Blender renders these frames in sequence into the final MP4.
+def animate_part(obj_name, axis, amplitude, phase=0.0):
+    obj = bpy.data.objects.get(obj_name)
+    if obj is None:
+        return
+    for frame in (1, 20, 40, 60, 80, 100, 120, 140, 150):
+        angle = amplitude * math.sin((frame - 1) / 149.0 * 2.0 * math.pi + phase)
+        obj.rotation_euler[axis] = angle
+        obj.keyframe_insert(data_path="rotation_euler", frame=frame)
+
+# Alternating arm and leg swing, plus a gentle head/body bounce.
+animate_part("Upper arm L", 1, 0.42, 0.0)
+animate_part("Forearm L", 1, 0.22, 0.6)
+animate_part("Upper arm R", 1, 0.42, math.pi)
+animate_part("Forearm R", 1, 0.22, math.pi + 0.6)
+animate_part("Cargo trouser L", 1, 0.30, math.pi)
+animate_part("Cargo trouser R", 1, 0.30, 0.0)
+animate_part("Head outline", 0, 0.035, 0.0)
+animate_part("Round yellow face", 0, 0.035, 0.0)
+for name in ("Red hair cap", "Red hair spike 00", "Red hair spike 01", "Red hair spike 02",
+             "Red hair spike 03", "Red hair spike 04", "Red hair spike 05", "Red hair spike 06"):
+    animate_part(name, 0, 0.025, 0.0)
+
 # Blender 5.x stores action curves in layered action data; keyframes created
 # above already use Blender's default Bezier interpolation. Avoid the removed
 # legacy Action.fcurves API so this script remains compatible with Blender 5.x.
