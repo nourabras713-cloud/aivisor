@@ -21,17 +21,19 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y blender libegl1 libgl1
-      - name: Build character and render preview
+      - name: Check for locked master character
+        run: |
+          test -f "$GITHUB_WORKSPACE/blender/characters/Master_Character_LOCKED.blend" || { echo "::error::Missing blender/characters/Master_Character_LOCKED.blend. Add the master .blend asset containing collection MASTER_Character_Rig."; exit 1; }
+      - name: Load master and create Library Override
         run: |
           mkdir -p output/whatif-hero
           cd output/whatif-hero
-          blender --background --python "$GITHUB_WORKSPACE/blender/characters/whatif_hero_model.py"
+          blender --background --python "$GITHUB_WORKSPACE/blender/characters/load_master_character.py"
       - name: Upload Blender character and preview
         uses: actions/upload-artifact@v4
         with:
           name: whatif-hero-blender-model
           path: |
-            output/whatif-hero/whatif_hero.blend
-            output/whatif-hero/whatif_hero_turntable.png
+            output/whatif-hero/whatif_master_character_scene.blend
           if-no-files-found: error
           retention-days: 14
