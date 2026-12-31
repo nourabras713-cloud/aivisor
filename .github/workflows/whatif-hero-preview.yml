@@ -1,0 +1,42 @@
+name: Build What-If Hero Character Preview
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - remotion-cloud-setup
+    paths:
+      - "blender/characters/whatif_hero_build.py"
+      - ".github/workflows/whatif-hero-preview.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-character:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+
+      - name: Build and render original character blockout
+        run: |
+          mkdir -p output/whatif-hero
+          cd output/whatif-hero
+          blender --background --python "$GITHUB_WORKSPACE/blender/characters/whatif_hero_build.py"
+
+      - name: Upload character source and preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: whatif-hero-character-preview
+          path: |
+            output/whatif-hero/whatif_hero_blockout.blend
+            output/whatif-hero/whatif_hero_preview.png
+          if-no-files-found: error
+          retention-days: 14
