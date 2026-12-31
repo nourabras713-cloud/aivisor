@@ -79,16 +79,12 @@ for s,x in (("L",-1),("R",1)):
     bone("upper_arm."+s,(x*.43,0,2.2),(x*.67,0,1.75),"spine");bone("forearm."+s,(x*.67,0,1.75),(x*.68,0,1.34),"upper_arm."+s)
     bone("thigh."+s,(x*.22,0,1.2),(x*.23,0,.65),"root");bone("shin."+s,(x*.23,0,.65),(x*.23,0,.22),"thigh."+s)
 bpy.ops.object.mode_set(mode='OBJECT');rig.show_in_front=True
-# Parent head/torso/limbs rigidly to bones for a first posing blockout
-for o in list(bpy.context.scene.objects):
-    if o==rig or o.type not in {'MESH','CURVE'}:continue
-    n=o.name.lower()
-    bn="head" if any(k in n for k in ["head_","hair_","eye_","eyebrow","mouth","nose","ear"]) else "spine"
-    if "upperarm" in n:bn="upper_arm.L" if n.endswith("_l") else "upper_arm.R"
-    elif "forearm" in n:bn="forearm.L" if n.endswith("_l") else "forearm.R"
-    elif "thigh" in n:bn="thigh.L" if n.endswith("_l") else "thigh.R"
-    elif "shin" in n or "shoe" in n:bn="shin.L" if n.endswith("_l") else "shin.R"
-    o.parent=rig;o.parent_type='BONE';o.parent_bone=bn
+# Keep geometry in authored world positions for a clean first preview.
+# Bone-parenting without inverse transforms caused the visible parts to separate.
+# The armature stays as a scaffold; weighted deformation comes after silhouette approval.
+for o in bpy.context.scene.objects:
+    if o.type in {'MESH','CURVE'}:
+        o.parent = None
 # floor and lighting
 floor=material("Backdrop | deep teal",(.018,.095,.12))
 bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,-.03));bpy.context.object.data.materials.append(floor)
@@ -96,7 +92,7 @@ world=bpy.data.worlds.new("Studio World");world.color=(.12,.12,.12);bpy.context.
 def light(name,loc,power,color,size):
     bpy.ops.object.light_add(type='AREA',location=loc);l=bpy.context.object;l.name=name;l.data.energy=power;l.data.color=color;l.data.shape='DISK';l.data.size=size;l.rotation_euler=(Vector((0,0,2))-l.location).to_track_quat('-Z','Y').to_euler()
 light("Key",(4,-5,6),950,(1,.78,.55),4);light("Fill",(-4,-3,3.5),700,(.48,.72,1),4);light("Rim",(1,3,5),1200,(1,.2,.12),3)
-bpy.ops.object.camera_add(location=(4,-9,3.0));cam=bpy.context.object;cam.rotation_euler=(Vector((0,0,1.95))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.lens=55
+bpy.ops.object.camera_add(location=(0,-11,2.05));cam=bpy.context.object;cam.rotation_euler=(Vector((0,0,2.0))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.lens=52
 sc=bpy.context.scene;sc.camera=cam;sc.render.engine='BLENDER_EEVEE' if 'BLENDER_EEVEE' in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items else 'CYCLES';sc.render.resolution_x=1280;sc.render.resolution_y=720;sc.render.resolution_percentage=100;sc.render.image_settings.file_format='PNG';sc.render.filepath=os.path.abspath("whatif_hero_turntable.png");sc.render.fps=30;sc.frame_end=90
 sc.view_settings.view_transform='Standard';sc.view_settings.look='Medium High Contrast'
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("whatif_hero.blend"));bpy.ops.render.render(write_still=True)
