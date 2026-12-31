@@ -7,6 +7,7 @@ on:
     paths:
       - "blender/characters/whatif_hero_model.py"
       - "blender/characters/load_master_character.py"
+      - "blender/scenes/animate_hero_test.py"
       - ".github/workflows/whatif-hero-blender.yml"
 
 permissions:
