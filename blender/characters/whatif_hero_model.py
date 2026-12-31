@@ -207,17 +207,17 @@ area("Key softbox",(-3,-5,7),1100,(1.0,.82,.63),4)
 area("Front fill",(4,-4,4),850,(.55,.78,1),4)
 area("Hair rim",(1,2,6),1400,(1,.16,.12),3)
 
-bpy.ops.object.camera_add(location=(0,-10.8,2.45)); cam=bpy.context.object
+bpy.ops.object.camera_add(location=(0,-10.8,2.55)); cam=bpy.context.object
 cam.rotation_euler=(Vector((0,-.05,2.25))-cam.location).to_track_quat('-Z','Y').to_euler()
-cam.data.lens=52; bpy.context.scene.camera=cam
+cam.data.type="ORTHO"; cam.data.ortho_scale=4.65; bpy.context.scene.camera=cam
 
 sc=bpy.context.scene
 sc.render.engine='BLENDER_EEVEE_NEXT' if 'BLENDER_EEVEE_NEXT' in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items else 'BLENDER_EEVEE'
-sc.render.resolution_x=1280; sc.render.resolution_y=1280; sc.render.resolution_percentage=100
+sc.render.resolution_x=1024; sc.render.resolution_y=1024; sc.render.resolution_percentage=100
 sc.render.image_settings.file_format='PNG'; sc.render.filepath=os.path.abspath("whatif_hero_turntable.png")
 sc.render.fps=30; sc.frame_end=90
 sc.view_settings.view_transform='Standard'
-sc.view_settings.look='Medium High Contrast'
+sc.view_settings.look="Medium High Contrast"\n# Bold graphic contour rendering for the 2D gaming-avatar finish.\nsc.render.use_freestyle=True\nsc.render.line_thickness=1.8
 sc.camera.data.dof.use_dof=False
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("whatif_hero.blend"))
 bpy.ops.render.render(write_still=True)
