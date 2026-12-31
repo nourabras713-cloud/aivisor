@@ -42,13 +42,42 @@ for x in (-.70,.70): uv("Ear",(x,-.005,2.92),(.14,.13,.20),gold)
 # Sculpt-like swept hair cap with tapered curved locks (not stacked spheres).
 uv("Hair_Cap", (0,.035,3.48), (.77,.61,.43), red)
 def hair_lock(name, coords, radius=.13):
-    cu=bpy.data.curves.new(name, 'CURVE'); cu.dimensions='3D'; cu.resolution_u=24
-    cu.bevel_depth=radius; cu.bevel_resolution=5; cu.resolution_u=24
-    sp=cu.splines.new('BEZIER'); sp.bezier_points.add(len(coords)-1)
-    for bp,co in zip(sp.bezier_points,coords):
-        bp.co=co; bp.handle_left_type='AUTO'; bp.handle_right_type='AUTO'
-    sp.resolution_u=16
-    ob=bpy.data.objects.new(name,cu); bpy.context.collection.objects.link(ob); cu.materials.append(red)
+    # Sculpted tapered mesh ribbon/lock: broad at the root, pointed at the tip.
+    from mathutils.geometry import interpolate_bezier
+    pts=[]
+    # Smooth cubic Bezier through authored control points.
+    n=len(coords)
+    for i in range(n-1):
+        p0=Vector(coords[i]); p1=Vector(coords[i+1])
+        prev=Vector(coords[max(0,i-1)]); nxt=Vector(coords[min(n-1,i+2)])
+        h1=p0+(p1-prev)/6.0; h2=p1-(nxt-p0)/6.0
+        pts.extend(interpolate_bezier(p0,h1,h2,p1,12)[:-1])
+    pts.append(Vector(coords[-1]))
+    verts=[]; faces=[]; sides=12
+    for i,p in enumerate(pts):
+        t=i/(len(pts)-1)
+        tangent=(pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)]).normalized()
+        side=tangent.cross(Vector((0,1,0)))
+        if side.length<.001: side=Vector((1,0,0))
+        side.normalize(); depth=tangent.cross(side).normalized()
+        # A flattened, tapered lock with a sharp tip and rounded root.
+        taper=min(1.0, .28+t*3.8, .22+(1-t)*5.0)
+        width=radius*1.85*taper
+        thick=radius*.72*taper
+        for j in range(sides):
+            a=2*math.pi*j/sides
+            v=p+side*(math.cos(a)*width)+depth*(math.sin(a)*thick)
+            verts.append(tuple(v))
+    for i in range(len(pts)-1):
+        for j in range(sides):
+            a=i*sides+j; b=i*sides+(j+1)%sides
+            faces.append((a,b,b+sides,a+sides))
+    faces.append(tuple(range(sides-1,-1,-1)))
+    faces.append(tuple((len(pts)-1)*sides+j for j in range(sides)))
+    me=bpy.data.meshes.new(name+"_SculptedMesh"); me.from_pydata(verts,[],faces); me.materials.append(red)
+    ob=bpy.data.objects.new(name,me); bpy.context.collection.objects.link(ob)
+    for f in me.polygons:f.use_smooth=True
+    sub=ob.modifiers.new("Silky sculpted surface","SUBSURF"); sub.levels=2
     return ob
 # Swept crown locks flow from the back/crown toward the forehead and curl upward at tips.
 hair_lock("Hair_Swoop_Main",[(-.60,-.36,3.55),(-.34,-.57,3.88),(.10,-.57,3.94),(.48,-.38,3.72),(.30,-.54,3.45)],.17)
@@ -64,6 +93,9 @@ for x in (-.27,.27):
     uv("Eye_Pupil",(x,-.638,3.02),(.032,.018,.052),dark)
     brow=uv("Eyebrow",(x,-.555,3.30),(.19,.055,.055),dark);brow.rotation_euler[1]=(-.15 if x<0 else .15)
 uv("Nose",(0,-.60,2.84),(.065,.055,.09),gold)
+# subtle cheek highlights and stronger graphic facial proportions
+for x in (-.43,.43):
+    uv("Cheek_Glow",(x,-.49,2.78),(.10,.025,.045),material("Cheek tint",(.98,.39,.12)))
 # mouth curve
 cu=bpy.data.curves.new("MouthCurve","CURVE");cu.dimensions='3D';cu.bevel_depth=.018;cu.bevel_resolution=3
 sp=cu.splines.new('POLY');sp.points.add(12)
@@ -73,11 +105,29 @@ mouth=bpy.data.objects.new("Mouth_Smile",cu);bpy.context.collection.objects.link
 # hoodie drawstrings
 for x in (-.11,.11):
     capsule("Hoodie_Drawstring",(x,-.39,2.22),(x,-.40,1.91),.018,white)
-# arms
+# arms raised outward, with modeled palms and separate fingers
 parts=[]
-for s,x in (("L",-1),("R",1)):
-    a=(x*.43,0,2.20);e=(x*.67,-.02,1.75);w=(x*.68,-.07,1.34)
-    parts += [capsule("UpperArm_"+s,a,e,.17,green),capsule("Forearm_"+s,e,w,.135,green),uv("Hand_"+s,(x*.68,-.10,1.22),(.15,.13,.18),gold)]
+for side,x in (("L",-1),("R",1)):
+    shoulder=(x*.43,0,2.20); elbow=(x*.72,-.03,1.88); wrist=(x*.92,-.10,1.72)
+    parts += [capsule("UpperArm_"+side,shoulder,elbow,.17,green),
+              capsule("Forearm_"+side,elbow,wrist,.135,green)]
+    # ribbed hoodie cuff
+    cuff=uv("Cuff_"+side,wrist,(.16,.15,.11),green)
+    palm=(x*1.00,-.16,1.68)
+    uv("Palm_"+side,palm,(.19,.105,.20),gold)
+    # Two extended V fingers, two curled fingers and a thumb: readable peace sign.
+    for j,(dx,dz,length) in enumerate(((-.10,.30,.30),(.10,.31,.32))):
+        start=(palm[0]+x*dx,palm[1]-.005,palm[2]+.10)
+        end=(palm[0]+x*(dx+(-.035 if j==0 else .045)),palm[1]-.015,palm[2]+dz+length*.35)
+        capsule("Peace_Finger_"+side+str(j),start,end,.052,gold)
+        uv("FingerTip_"+side+str(j),end,(.052,.052,.065),gold)
+    for j,dx in enumerate((-.07,.055)):
+        a=(palm[0]+x*dx,palm[1]-.01,palm[2]-.02)
+        b=(palm[0]+x*(dx+.025),palm[1]-.02,palm[2]-.13)
+        capsule("Curled_Finger_"+side+str(j),a,b,.052,gold)
+    # thumb crosses the curled fingers
+    capsule("Thumb_"+side,(palm[0]-x*.15,palm[1]-.02,palm[2]+.01),
+            (palm[0]-x*.23,palm[1]-.025,palm[2]-.09),.065,gold)
 # legs
 for s,x in (("L",-1),("R",1)):
     hip=(x*.22,0,1.20);knee=(x*.23,-.01,.65);ank=(x*.23,-.04,.22)
