@@ -104,6 +104,8 @@ uv("Neck",(0,-.01,2.38),(.23,.22,.25),skin)
 # head: large, smooth, softly squared round silhouette
 uv("Head ink silhouette",(0,-.025,3.12),(.925,.735,.865),outline)
 uv("Head",(0,-.075,3.12),(.88,.70,.82),skin)
+# Front facial plane: keep the golden face visible beneath the swept fringe.
+uv("Face front | golden skin",(0,-.585,3.12),(.755,.205,.685),skin)
 for x in (-.84,.84):
     uv("Ear",(x,-.035,3.05),(.16,.15,.23),skin)
 # Hair cap sits around crown and wraps side/back
@@ -126,9 +128,10 @@ swept_lock("Hair flick far right",[(.64,-.28,3.93),(.92,-.20,4.14),(1.02,-.10,4.
 
 # Face: heavy expressive brows, half-lidded black eyes, confident smile
 for x,angle in [(-.34,-.12),(.34,.12)]:
-    uv("Eye ink rim",(x,-.694,3.17),(.235,.085,.155),outline,rot=(0,angle,0))
-    uv("Eye black",(x,-.720,3.17),(.215,.075,.125),eye,rot=(0,angle,0))
-    brow=uv("Thick angled eyebrow",(x,-.735,3.48),(.32,.09,.105),black,rot=(0,angle+(-.16 if x<0 else .16),0))
+    uv("Eye ink rim",(x,-.795,3.20),(.235,.065,.155),outline,rot=(0,angle,0))
+    uv("Eye black",(x,-.835,3.20),(.205,.055,.12),eye,rot=(0,angle,0))
+    uv("Eye glint",(x-.055,-.884,3.245),(.035,.018,.038),white)
+    brow=uv("Thick angled eyebrow",(x,-.835,3.49),(.30,.07,.09),black,rot=(0,angle+(-.16 if x<0 else .16),0))
 # smile curve
 curve_line("Confident smile",[(-.24,-.755,2.83),(0,-.785,2.75),(.24,-.755,2.83)],.045,black)
 # small nose, subtle cheek warmth
@@ -210,7 +213,7 @@ area("Hair rim",(1,2,6),1400,(1,.16,.12),3)
 
 bpy.ops.object.camera_add(location=(0,-10.8,2.55)); cam=bpy.context.object
 cam.rotation_euler=(Vector((0,-.05,2.25))-cam.location).to_track_quat('-Z','Y').to_euler()
-cam.data.type="ORTHO"; cam.data.ortho_scale=4.35; bpy.context.scene.camera=cam
+cam.data.type="ORTHO"; cam.data.ortho_scale=5.35; bpy.context.scene.camera=cam
 
 sc=bpy.context.scene
 sc.render.engine='BLENDER_EEVEE_NEXT' if 'BLENDER_EEVEE_NEXT' in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items else 'BLENDER_EEVEE'
