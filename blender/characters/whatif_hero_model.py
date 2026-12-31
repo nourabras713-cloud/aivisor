@@ -4,7 +4,7 @@ Golden skin, vivid red hair, green hoodie. Modular mesh parts and a starter arma
 Run: blender -b --python whatif_hero_model.py
 Outputs: whatif_hero.blend and whatif_hero_turntable.png
 """
-import bpy, math
+import bpy, math, os
 from mathutils import Vector
 
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
@@ -97,6 +97,6 @@ def light(name,loc,power,color,size):
     bpy.ops.object.light_add(type='AREA',location=loc);l=bpy.context.object;l.name=name;l.data.energy=power;l.data.color=color;l.data.shape='DISK';l.data.size=size;l.rotation_euler=(Vector((0,0,2))-l.location).to_track_quat('-Z','Y').to_euler()
 light("Key",(4,-5,6),950,(1,.78,.55),4);light("Fill",(-4,-3,3.5),700,(.48,.72,1),4);light("Rim",(1,3,5),1200,(1,.2,.12),3)
 bpy.ops.object.camera_add(location=(4,-9,3.0));cam=bpy.context.object;cam.rotation_euler=(Vector((0,0,1.95))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.lens=55
-sc=bpy.context.scene;sc.camera=cam;sc.render.engine='BLENDER_EEVEE' if 'BLENDER_EEVEE' in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items else 'CYCLES';sc.render.resolution_x=1280;sc.render.resolution_y=720;sc.render.resolution_percentage=100;sc.render.image_settings.file_format='PNG';sc.render.filepath="//whatif_hero_turntable.png";sc.render.fps=30;sc.frame_end=90
+sc=bpy.context.scene;sc.camera=cam;sc.render.engine='BLENDER_EEVEE' if 'BLENDER_EEVEE' in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items else 'CYCLES';sc.render.resolution_x=1280;sc.render.resolution_y=720;sc.render.resolution_percentage=100;sc.render.image_settings.file_format='PNG';sc.render.filepath=os.path.abspath("whatif_hero_turntable.png");sc.render.fps=30;sc.frame_end=90
 sc.view_settings.view_transform='Standard';sc.view_settings.look='Medium High Contrast'
-bpy.ops.wm.save_as_mainfile(filepath="//whatif_hero.blend");bpy.ops.render.render(write_still=True)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("whatif_hero.blend"));bpy.ops.render.render(write_still=True)
