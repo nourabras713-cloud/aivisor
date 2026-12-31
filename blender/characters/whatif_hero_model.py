@@ -8,18 +8,20 @@ def mat(name, color, rough=.42, metallic=0):
     m=bpy.data.materials.new(name); m.diffuse_color=(*color,1); m.use_nodes=True
     p=m.node_tree.nodes.get("Principled BSDF")
     p.inputs["Base Color"].default_value=(*color,1); p.inputs["Roughness"].default_value=rough
-    p.inputs["Metallic"].default_value=metallic
+    p.inputs["Metallic"].default_value=0.0
+    if "Specular IOR Level" in p.inputs: p.inputs["Specular IOR Level"].default_value=0.0
+    if "Coat Weight" in p.inputs: p.inputs["Coat Weight"].default_value=0.0lic
     return m
 
 outline=mat("Heavy ink outline",(0.004,.002,.006),.65)
-skin=mat("Skin | golden yellow",(1.0,.62,.035))
+skin=mat("Skin | golden yellow",(1.0,.67,.015),1.0)
 skin_hi=mat("Skin highlights",(1.0,.78,.12))
-hair=mat("Hair | vivid scarlet",(0.78,.008,.018),.3)
-hair_hi=mat("Hair highlights",(1.0,.045,.035),.28)
+hair=mat("Hair | vivid scarlet",(0.88,.012,.025),1.0)
+hair_hi=mat("Hair highlights",(1.0,.055,.025),1.0)
 hair_dark=mat("Hair shadow",(0.20,.003,.008),.38)
-green=mat("Hoodie | saturated emerald green",(.015,.55,.035),.48)
-green_hi=mat("Hoodie highlights",(.035,.78,.065),.45)
-green_dark=mat("Hoodie seams",(.006,.20,.018),.58)
+green=mat("Hoodie | saturated lime green",(.18,.72,.015),1.0)
+green_hi=mat("Hoodie highlights",(.38,.9,.025),1.0)
+green_dark=mat("Hoodie seams",(.035,.25,.008),1.0)
 black=mat("Graphic outlines | deep black",(.006,.004,.008),.5)
 eye=mat("Eyes | solid black",(.002,.002,.003),.25)
 white=mat("Eye glints",(1,1,1),.2)
@@ -124,10 +126,9 @@ swept_lock("Hair flick far right",[(.64,-.28,3.93),(.92,-.20,4.14),(1.02,-.10,4.
 
 # Face: heavy expressive brows, half-lidded black eyes, confident smile
 for x,angle in [(-.34,-.12),(.34,.12)]:
-    uv("Eye ink rim",(x,-.694,3.16),(.225,.085,.285),outline,rot=(0,angle,0))
-    uv("Eye black",(x,-.720,3.16),(.205,.075,.265),eye,rot=(0,angle,0))
-    uv("Eye glint",(x-.045,-.744,3.23),(.035,.018,.045),white)
-    brow=uv("Thick eyebrow",(x,-.720,3.52),(.31,.085,.095),black,rot=(0,angle,0))
+    uv("Eye ink rim",(x,-.694,3.17),(.235,.085,.155),outline,rot=(0,angle,0))
+    uv("Eye black",(x,-.720,3.17),(.215,.075,.125),eye,rot=(0,angle,0))
+    brow=uv("Thick angled eyebrow",(x,-.735,3.48),(.32,.09,.105),black,rot=(0,angle+(-.16 if x<0 else .16),0))
 # smile curve
 curve_line("Confident smile",[(-.24,-.755,2.83),(0,-.785,2.75),(.24,-.755,2.83)],.045,black)
 # small nose, subtle cheek warmth
@@ -150,24 +151,24 @@ for side,x in (("L",-1),("R",1)):
     capsule("Sleeve upper "+side,shoulder,elbow,.205,green,.88)
     capsule("Sleeve forearm "+side,elbow,wrist,.17,green_hi,.88)
     uv("Ribbed cuff "+side,wrist,(.19,.16,.12),green_dark)
-    palm=(x*1.00,-.19,1.49)
-    uv("Palm "+side,palm,(.19,.105,.22),skin)
-    # Two separated V fingers
-    fingers=[(-.095,.13,-.12,.48),(.075,.13,.16,.50)]
+    palm=(x*1.04,-.22,1.49)
+    uv("Palm "+side,palm,(.225,.115,.235),skin)
+    # Two long, clearly separated V fingers; the gap remains visible in the front view.
+    fingers=[(-.105,.15,-.23,.62),(.105,.15,.23,.64)]
     for j,(dx,dz,spread,length) in enumerate(fingers):
         start=(palm[0]+x*dx,palm[1]-.025,palm[2]+dz)
         end=(palm[0]+x*(dx+spread),palm[1]-.035,palm[2]+length)
-        capsule("Peace finger "+side+str(j),start,end,.066,skin,.85)
-        uv("Rounded fingertip "+side+str(j),end,(.067,.075,.075),skin)
+        capsule("Peace finger "+side+str(j),start,end,.078,skin,.90)
+        uv("Rounded fingertip "+side+str(j),end,(.079,.082,.082),skin)
     # curled ring and little fingers
-    for j,dx in enumerate((-.035,.065)):
-        a=(palm[0]+x*dx,palm[1]-.035,palm[2]-.02)
-        b=(palm[0]+x*(dx+.025),palm[1]-.055,palm[2]-.17)
-        capsule("Curled finger "+side+str(j),a,b,.061,skin,.9)
-        uv("Curled knuckle "+side+str(j),b,(.064,.07,.07),skin)
+    for j,dx in enumerate((-.045,.065)):
+        a=(palm[0]+x*dx,palm[1]-.055,palm[2]-.015)
+        b=(palm[0]+x*(dx+.015),palm[1]-.075,palm[2]-.19)
+        capsule("Curled finger "+side+str(j),a,b,.068,skin,.95)
+        uv("Curled knuckle "+side+str(j),b,(.071,.078,.075),skin)
     # thumb crosses palm
-    capsule("Thumb "+side,(palm[0]-x*.15,palm[1]-.06,palm[2]-.015),
-            (palm[0]-x*.23,palm[1]-.07,palm[2]-.13),.073,skin,.9)
+    capsule("Thumb "+side,(palm[0]-x*.17,palm[1]-.085,palm[2]-.005),
+            (palm[0]-x*.29,palm[1]-.095,palm[2]-.12),.082,skin,.95)
 
 # Dark tapered trousers, knees, lower legs and sneakers
 for side,x in (("L",-.27),("R",.27)):
@@ -209,7 +210,7 @@ area("Hair rim",(1,2,6),1400,(1,.16,.12),3)
 
 bpy.ops.object.camera_add(location=(0,-10.8,2.55)); cam=bpy.context.object
 cam.rotation_euler=(Vector((0,-.05,2.25))-cam.location).to_track_quat('-Z','Y').to_euler()
-cam.data.type="ORTHO"; cam.data.ortho_scale=4.65; bpy.context.scene.camera=cam
+cam.data.type="ORTHO"; cam.data.ortho_scale=4.35; bpy.context.scene.camera=cam
 
 sc=bpy.context.scene
 sc.render.engine='BLENDER_EEVEE_NEXT' if 'BLENDER_EEVEE_NEXT' in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items else 'BLENDER_EEVEE'
@@ -218,6 +219,8 @@ sc.render.image_settings.file_format='PNG'; sc.render.filepath=os.path.abspath("
 sc.render.fps=30; sc.frame_end=90
 sc.view_settings.view_transform='Standard'
 sc.view_settings.look="Medium High Contrast"
+# Flat graphic finish: remove glossy reflections and use restrained, broad studio lighting.
+sc.render.image_settings.color_mode="RGBA"
 # Bold graphic contour rendering for the 2D gaming-avatar finish.
 sc.render.use_freestyle=True
 sc.render.line_thickness=1.8
