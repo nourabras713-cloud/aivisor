@@ -173,7 +173,7 @@ area("Fill",(4,-5,4),750,(.55,.78,1),4,(0,0,3))
 area("Rim",(1,3,6),1200,(1,.20,.08),3,(0,0,3))
 bpy.ops.object.camera_add(location=(0,-10,3.1)); cam=move_to_root(bpy.context.object); cam.name="Hero_Portrait_Camera"
 cam.rotation_euler=(Vector((0,-.05,3.05))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=55; scene.camera=cam
-scene.render.engine='BLENDER_EEVEE_NEXT'; scene.render.resolution_x=1080; scene.render.resolution_y=1080; scene.render.resolution_percentage=100
+scene.render.engine='BLENDER_EEVEE'; scene.render.resolution_x=1080; scene.render.resolution_y=1080; scene.render.resolution_percentage=100
 scene.render.image_settings.file_format='PNG'; scene.render.filepath="//whatif_master_preview.png"
 scene.view_settings.view_transform='Standard'; scene.view_settings.look='Medium High Contrast'
 scene.frame_start=1; scene.frame_end=120; scene.render.fps=30
